@@ -1,5 +1,88 @@
 # TMEM106B Neuron Aligner
 
+## Install and open the generated example
+
+Use the supplied private wheel with Python 3.10 or newer. This build was
+verified on macOS arm64 with Python 3.12.16.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install /path/to/tmem_neuron_aligner-0.1.2rc1-py3-none-any.whl
+tmem-align --help
+tmem-align demo --out "Generated evidence"
+tmem-align verify "Generated evidence"
+open "Generated evidence/START_HERE.html"
+```
+
+Open `START_HERE.html` directly in a delivered browser folder. Keep its
+relative files together. Viewing requires no Python or server.
+`tmem-align verify` checks available bytes against the supplied manifest.
+Obtain that manifest from the trusted delivery.
+
+The demo corrects a fixed detector fixture, assembles four overlapping tiles
+at each of two visits, aligns the generated 488 plane, and measures a separate
+one-frame ownership fixture. Generated labels and signed measurements are
+software controls. The separate generated fate-readiness example does not
+supply biological outcomes or fit a model.
+
+| Task | Installed command |
+|---|---|
+| Read saved acquisition records | `tmem-align catalog --roster historical.csv --roster irune.csv --out catalog` |
+| Screen a dated custodian return | Add `--returns returns.json` to the roster catalog. Match exact source keys, SHA-256, selector and frame UID where stored. A match sends only that row for authority and geometry review. |
+| Inspect local headers | `tmem-align catalog --root /path/to/input --out header-inventory`. Use the `nd2` extra for ND2. The optional legacy declarations have a February pilot-specific scope. |
+| Check a February original-tile intake | `tmem-align preflight-well well.json --out preflight`. Validates the contract and SHA-256 without decoding image pixels. |
+| Trace reviewed original ND2 tiles | `tmem-align trace-original-nd2-well --help`. Includes hash-only and header-only checks, detector correction, assembly and anchored registration. |
+| Assemble one explicitly extracted well and visit | `tmem-align assemble-well --help`. Uses the legacy reviewed three-channel CYX input and explicit integer YX geometry. |
+| Register assembled visits | `tmem-align register-assembled --help`. The anchored 488 path keeps the existing QC and rejects incomplete support. Legacy `register-well` retains its documented refusal. |
+| Publish or verify a byte-pinned browser folder | `tmem-align package-evidence plan.json --out evidence`, then `tmem-align verify evidence`. |
+| Screen fate readiness | `tmem-align fate-readiness --generated --out generated-fate`. Use `--help` for externally pinned metadata. |
+
+The Python API includes `tmem_align.catalog.catalog_rosters`,
+`tmem_align.well_intake.preflight_well`, `tmem_align.audit_v1.stitching.assemble_well`,
+`tmem_align.register.register_translation`, `tmem_align.native.measurements.measure_regions`,
+`tmem_align.demo.run_demo`, `tmem_align.delivery.package_evidence` and
+`tmem_align.delivery.verify_evidence`.
+
+A delivery plan has schema `tmem.evidence_plan.v1`, entrypoint
+`START_HERE.html`, and a `files` list. Each file has a relative destination
+`path`, a local `source`, `size_bytes`, `sha256`, and `source_id`. The
+published manifest retains relative locations and source identifiers.
+`--resume` on demo or publication verifies a completed result against its
+original binding. An interrupted or changed folder fails verification and
+remains available for diagnosis. Use a fresh output directory for a new attempt.
+
+### Original ND2 whole-well trace
+
+Install the optional decoder with
+`python -m pip install '/path/to/tmem_neuron_aligner-0.1.2rc1-py3-none-any.whl[nd2]'`.
+Use the [reviewed input template](configs/original_nd2_well.template.json)
+as a field list. Replace its placeholders with original source hashes,
+explicit P/T/Z selectors and a reviewed source-channel permutation. Supply
+the nine declared visits, the complete original position roster, common
+detector-aligned integer YX placement and detector-specific dark/flat arrays.
+
+```bash
+tmem-align trace-original-nd2-well --manifest well.json --out contract-check --validate-only
+tmem-align trace-original-nd2-well --manifest well.json --out header-check --validate-only --check-headers
+tmem-align trace-original-nd2-well --manifest well.json --out reviewed-run
+tmem-align trace-original-nd2-well --manifest well.json --out reviewed-run --resume
+```
+
+Contract-only preflight needs no ND2 decoder. Header checking is optional in
+validate-only mode and mandatory before processing. Resume verifies a
+finalized run against its exact manifest, source hashes, package code,
+dependencies and outputs. Interrupted runs retain their receipts and files.
+Use a separate new output directory for an authorized rerun.
+
+The packaged contract covers the historical three-channel acquisition. An
+assembled image is ineligible as an original tile input. The generated
+processing fixture injects a decoder boundary into the installed test
+process. Its known shifts and correction arrays verify the workflow and axis
+selections, with authentic reader and independent geometry validation
+remaining separate. Fiji, Slurm and experimental segmentation weights are
+outside the local demo and wheel build.
+
 Longitudinal neuron identity uses **488 only**. The **561/mCherry channel**
 supports phenotype measurement after identity and ROI geometry have been fixed.
 

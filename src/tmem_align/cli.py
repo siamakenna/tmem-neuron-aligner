@@ -21,6 +21,170 @@ def main() -> None:
     """TMEM106B month-long neuron alignment pipeline."""
 
 
+@main.command("demo")
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+@click.option("--resume", is_flag=True, help="Reuse a verified complete demo for this exact runtime.")
+def demo_command(out: Path, resume: bool) -> None:
+    """Run the generated known-truth workflow and write START_HERE.html."""
+    from .demo import run_demo
+
+    try:
+        result = run_demo(out, resume=resume)
+    except (OSError, ValueError, AssertionError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"{result['status']} · {out / 'START_HERE.html'}")
+
+
+@main.command("verify")
+@click.argument("folder", type=click.Path(path_type=Path, file_okay=False))
+def verify_command(folder: Path) -> None:
+    """Verify the complete file inventory and SHA-256 of an evidence folder."""
+    from .delivery import verify_evidence
+
+    try:
+        manifest = verify_evidence(folder)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Verified {len(manifest['files'])} files · {folder / manifest['entrypoint']}")
+
+
+@main.command("package-evidence")
+@click.argument("plan", type=click.Path(path_type=Path, dir_okay=False))
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+@click.option("--resume", is_flag=True, help="Reuse an exact, verified complete bundle.")
+def package_evidence_command(plan: Path, out: Path, resume: bool) -> None:
+    """Materialize a private browser folder from explicit paths and hashes."""
+    from .delivery import package_evidence
+
+    try:
+        manifest = package_evidence(plan, out, resume=resume)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Packaged {len(manifest['files'])} files · {out / manifest['entrypoint']}")
+
+
+@main.command("catalog")
+@click.option("--roster", type=click.Path(path_type=Path, dir_okay=False), multiple=True)
+@click.option("--root", "roots", type=click.Path(path_type=Path, file_okay=False), multiple=True)
+@click.option("--returns", type=click.Path(path_type=Path, dir_okay=False))
+@click.option("--declarations", type=click.Path(path_type=Path, dir_okay=False))
+@click.option("--max-files", default=10000, type=click.IntRange(min=1), show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+def catalog_command(roster, roots, returns, declarations, max_files, out):
+    """Index saved rosters, or inspect local image headers without decoding."""
+    if bool(roster) == bool(roots) or (roster and declarations) or (roots and returns):
+        raise click.UsageError("Use --roster with optional --returns, or --root with optional --declarations.")
+    try:
+        if roster:
+            from .catalog import catalog_rosters
+
+            result = catalog_rosters(roster, out, returns=returns)
+            click.echo(f"Indexed {result['record_count']} saved records · {out / 'CATALOG.json'}")
+        else:
+            from .audit_v1.acquisition_inventory import run
+
+            result = run(roots, out, declarations=declarations, max_files=max_files)
+            click.echo(f"Inspected {len(result['sources'])} sources · {out / 'acquisition_inventory.json'}")
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@main.command("preflight-well")
+@click.argument("manifest", type=click.Path(path_type=Path, dir_okay=False))
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+def preflight_well_command(manifest, out):
+    """Validate an original February well manifest and hashes without decoding."""
+    from .well_intake import preflight_well
+
+    try:
+        receipt = preflight_well(manifest, out)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"{receipt['status']} · {out / 'RUN_STATUS.json'}")
+
+
+@main.command("trace-original-nd2-well")
+@click.option("--manifest", type=click.Path(path_type=Path, dir_okay=False), required=True)
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+@click.option("--validate-only", is_flag=True, help="Check the manifest and input hashes without decoding.")
+@click.option("--check-headers", is_flag=True, help="Also check ND2 axis metadata in validate-only mode.")
+@click.option("--resume", is_flag=True, help="Verify and reuse an exact finalized checkpoint.")
+def trace_original_nd2_well_command(manifest, out, validate_only, check_headers, resume):
+    """Trace explicit original ND2 tiles through correction, assembly and registration."""
+    from .well_workflows.original_nd2 import trace_original_nd2_well
+
+    try:
+        status = trace_original_nd2_well(
+            manifest, out, validate_only=validate_only, check_headers=check_headers, resume=resume
+        )
+    except (OSError, ImportError, ValueError, TypeError, KeyError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"{status['status']} · {out / 'RUN_STATUS.json'}")
+
+
+@main.command("assemble-well")
+@click.option("--tiles", type=click.Path(path_type=Path, dir_okay=False), required=True)
+@click.option("--geometry", type=click.Path(path_type=Path, dir_okay=False), required=True)
+@click.option("--well", required=True)
+@click.option("--day", type=int, required=True)
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+@click.option("--max-pixels", type=click.IntRange(min=1))
+def assemble_well_command(tiles, geometry, well, day, out, max_pixels):
+    """Assemble reviewed, explicitly extracted CYX tiles for one well and visit."""
+    from .well_workflows.assemble import main as assemble
+
+    argv = ["--tiles", str(tiles), "--geometry", str(geometry), "--well", well,
+            "--day", str(day), "--out", str(out)]
+    if max_pixels is not None:
+        argv += ["--max-pixels", str(max_pixels)]
+    try:
+        assemble(argv)
+    except (OSError, ValueError, TypeError, KeyError, SystemExit) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@main.command("register-assembled")
+@click.option("--visits", type=click.Path(path_type=Path, dir_okay=False), required=True)
+@click.option("--well", required=True)
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+@click.option("--day", type=int, multiple=True, help="Repeat for an explicit ordered visit roster.")
+@click.option("--max-input-gib", type=click.FloatRange(min=0, min_open=True))
+def register_assembled_command(visits, well, out, day, max_input_gib):
+    """Register explicit assembled visits on 488 with the existing anchored method."""
+    from .well_workflows.registration import main as register
+
+    argv = ["--visits", str(visits), "--well", well, "--out", str(out)]
+    if day:
+        argv += ["--days", *map(str, day)]
+    if max_input_gib is not None:
+        argv += ["--max-input-gib", str(max_input_gib)]
+    try:
+        register(argv)
+    except (OSError, ValueError, TypeError, KeyError, SystemExit) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@main.command("fate-readiness")
+@click.option("--generated", is_flag=True)
+@click.option("--configuration", type=click.Path(path_type=Path, dir_okay=False))
+@click.option("--configuration-sha256")
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+def fate_readiness_command(generated, configuration, configuration_sha256, out):
+    """Screen a pinned fate packet or run the separate generated readiness example."""
+    from .fate_intake import check_readiness, generate_readiness
+
+    if generated and (configuration is not None or configuration_sha256 is not None):
+        raise click.UsageError("--generated uses only its fixed fixture.")
+    if not generated and not (configuration and configuration_sha256):
+        raise click.UsageError("Use --generated or supply --configuration and --configuration-sha256.")
+    try:
+        if generated:
+            generate_readiness(out)
+        else:
+            check_readiness(configuration, configuration_sha256, out)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Fate readiness receipt · {out / 'RESULT.json'}")
 
 
 @main.command("inspect-nd2")

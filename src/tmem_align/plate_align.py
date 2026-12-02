@@ -8,7 +8,7 @@ PLATE_REMOUNT_CORRECTION_PLAN.md.
 
 The rigid math (``RigidTransformTurbo``, ``rigid_from_points_ls`` Kabsch fit, ``rms_error``) is
 **vendored** (copied, not imported) from
-``/Users/pmihack/claire/tmem_2026/align-channels-petrucelli/msrigid/__init__.py`` (lines 41, 271,
+``align-channels-petrucelli/msrigid/__init__.py`` (lines 41, 271,
 320) to keep this package self-contained (numpy + scipy only, no cross-repo dependency).
 Convention: ``fixed = R*moving + t``, points are ``(x, y)`` with x→right, y→down (ImageJ).
 Pipeline shifts are ``(dy, dx)``; we convert to/from ``(x, y)`` at the boundary.

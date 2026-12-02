@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TMEM106B custodian return binding",
+  "type": "object",
+  "required": ["schema", "records"],
+  "properties": {
+    "schema": {"const": "tmem.custodian_returns.v1"},
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cohort", "scope", "well", "visit", "fov", "source_id", "source_sha256",
+                     "source_selector", "custodian", "version", "returned_at", "authority_record",
+                     "retention"],
+        "properties": {
+          "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "source_selector": {"type": "string", "minLength": 1},
+          "source_frame_uid": {"type": "string"},
+          "retention": {"enum": ["retained", "partially_retained", "retained_unavailable",
+                                 "never_retained", "unknown", "assembled_only"]},
+          "footprint": {"description": "Source-bound acquired support or an explicit unknown."}
+        }
+      }
+    }
+  }
+}

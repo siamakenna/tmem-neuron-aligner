@@ -15,8 +15,8 @@ def _require_nd2():
         import nd2  # type: ignore
     except ImportError as exc:
         raise ImportError(
-            "ND2 support is not installed. Run `pip install -e \".[nd2]\"` or create the "
-            "provided conda environment."
+            "ND2 support is not installed. Install the toolkit's [nd2] extra "
+            "with the same wheel or source, or use the provided conda environment."
         ) from exc
     return nd2
 

@@ -41,13 +41,23 @@ def context(title, evidence_type, **kwargs):
         except OSError:
             return "unavailable-source-snapshot"
         return p.stdout.strip() if p.returncode == 0 else "unavailable-source-snapshot"
-    code_files = list((root / "src/tmem_align/audit_v1").glob("*.py"))
-    code_files += [root / "scripts" / name for name in ["run_tmem_audit.py",
+    package = Path(__file__).resolve().parents[1]
+    script_paths = [root / "scripts" / name for name in ["run_tmem_audit.py",
                    "audit_curated_neurons.py", "assemble_tmem_well.py", "register_tmem_well.py",
                    "run_claire_audit.sh"]]
+    if package == root / "src/tmem_align" and all(path.is_file() for path in script_paths):
+        code_files = [*package.joinpath("audit_v1").glob("*.py"), *script_paths,
+                      *package.joinpath("well_workflows").glob("*.py")]
+        source_layout = "checkout_or_source_snapshot"
+    else:
+        root = package.parent
+        code_files = list(package.rglob("*.py"))
+        own_checkout = False
+        source_layout = "installed_package"
     return dict(title=title, evidence_type=evidence_type,
                 baseline_commit="4a8c4dd7e37637e11ae4bd45ea632c4023e5025f",
                 git_checkout=own_checkout,
+                source_layout=source_layout,
                 checkout_commit=git("rev-parse", "HEAD"), working_tree=git("status", "--short"),
                 audit_code_sha256={str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
                                    for p in sorted(code_files)},
