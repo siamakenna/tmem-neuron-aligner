@@ -115,6 +115,30 @@ def researcher_roster_command(request, expected_request_sha256, out):
     click.echo(f"SOFTWARE_FIXTURE_ONLY: {report['population_status']} · nuclear_roster.json")
 
 
+@researcher_commands.command("export-local-roster")
+@click.option("--request", metavar="FILE", required=True)
+@click.option("--producer-receipt", metavar="FILE", required=True)
+@click.option("--clearance", metavar="FILE", required=True)
+@click.option("--expected-clearance-sha256", required=True)
+@click.option("--data-root", metavar="DIRECTORY")
+@click.option("--out", metavar="DIRECTORY", required=True)
+def researcher_local_roster_command(request, producer_receipt, clearance, expected_clearance_sha256,
+                                   data_root, out):
+    """Export retained nuclei from an expressly approved and source-bound local 488 plane."""
+    from .native.local_roster import export_local
+    from .native.roster import RosterError
+
+    # Guard paths in the workflow: Click type errors otherwise echo the locator.
+    try:
+        report = export_local(request, producer_receipt, clearance, expected_clearance_sha256,
+                              data_root, out)
+    except RosterError as exc:
+        raise click.ClickException(str(exc)) from exc
+    except _RESEARCH_ERRORS as exc:
+        raise click.ClickException("Check the bound local 488 inputs and segmentation settings.") from exc
+    click.echo(f"{report['local_ingress']['assurance']}: {report['population_status']} · nuclear_roster.json")
+
+
 @main.command("demo")
 @click.option("--out", type=click.Path(path_type=Path), required=True)
 @click.option("--resume", is_flag=True, help="Reuse a verified complete demo for this exact runtime.")
