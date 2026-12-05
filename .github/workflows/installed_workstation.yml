@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/installed_workstation.yml
       - scripts/verify_installed_workstation.sh
+      - tests/test_installed_workstation_guard.py
       - pyproject.toml
       - README.md
       - src/**
@@ -12,6 +13,7 @@ on:
     paths:
       - .github/workflows/installed_workstation.yml
       - scripts/verify_installed_workstation.sh
+      - tests/test_installed_workstation_guard.py
       - pyproject.toml
       - README.md
       - src/**
@@ -33,6 +35,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check the workstation output boundary
+        run: python -m unittest discover -s tests -p test_installed_workstation_guard.py
       - name: Build, install, and verify from outside the checkout
         run: bash scripts/verify_installed_workstation.sh "$RUNNER_TEMP/tmem-installed-smoke"
       - uses: actions/upload-artifact@v4

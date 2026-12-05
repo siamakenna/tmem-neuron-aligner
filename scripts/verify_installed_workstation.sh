@@ -10,10 +10,17 @@ fi
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 parent="$(cd "$(dirname "$1")" && pwd -P)"
 out="$parent/$(basename "$1")"
-if [[ "$out/" == "$repo/"* ]]; then
-  printf 'Choose a new output directory outside the Git checkout.\n' >&2
-  exit 2
-fi
+# Compare identities, not spelling: pwd -P can retain a case alias.
+ancestor="$out"
+while :; do
+  if [[ "$ancestor" -ef "$repo" ]]; then
+    printf 'Choose a new output directory outside the Git checkout.\n' >&2
+    exit 2
+  fi
+  [[ "$ancestor" != / ]] || break
+  ancestor="${ancestor%/*}"
+  ancestor="${ancestor:-/}"
+done
 mkdir "$out"
 mkdir "$out/source" "$out/wheels"
 
