@@ -84,15 +84,7 @@ class InstalledWorkstationGuardTests(unittest.TestCase):
         self.assert_refused(alias / self.nested.name / "attempt")
         self.assertFalse((self.nested / "attempt").exists())
 
-    def test_refuses_real_case_alias(self):
-        alias = self.checkout.with_name(self.checkout.name.lower())
-        if not alias.exists() or not alias.samefile(self.checkout):
-            self.skipTest("Temporary volume does not expose a real case-insensitive alias.")
-        self.assert_refused(alias / self.nested.name / "attempt")
-        self.assertFalse((self.nested / "attempt").exists())
-
-    def test_allows_new_distinct_sibling_with_same_name_prefix(self):
-        output = self.outside / f"{self.checkout.name} external smoke"
+    def assert_reaches_installer(self, output):
         result = self.run_script(output)
         self.assertEqual(result.returncode, SENTINEL_STATUS, result.stdout + result.stderr)
         self.assertEqual(self.marker.read_text(encoding="utf-8").splitlines(), [
@@ -103,3 +95,22 @@ class InstalledWorkstationGuardTests(unittest.TestCase):
             self.git("rev-parse", "HEAD"),
         )
         self.assertTrue((output / "source" / "README.md").is_file())
+
+    def test_case_variant_refuses_alias_and_allows_distinct_sibling(self):
+        variant = self.checkout.with_name(self.checkout.name.lower())
+        try:
+            is_alias = variant.samefile(self.checkout)
+        except FileNotFoundError:
+            is_alias = False
+
+        if is_alias:
+            self.assert_refused(variant / self.nested.name / "attempt")
+            self.assertFalse((self.nested / "attempt").exists())
+        else:
+            variant.mkdir()
+            self.assertFalse(variant.samefile(self.checkout))
+            self.assert_reaches_installer(variant / "attempt")
+
+    def test_allows_new_distinct_sibling_with_same_name_prefix(self):
+        output = self.outside / f"{self.checkout.name} external smoke"
+        self.assert_reaches_installer(output)
