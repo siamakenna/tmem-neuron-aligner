@@ -13,6 +13,8 @@ Start with the [workstation continuation guide](docs/guides/WORKSTATION_CONTINUA
 to retrieve and check the exact GitHub revision. The
 [researcher quickstart](docs/guides/RESEARCHER_WORKFLOW.md) covers generated
 controls and the separate authorized acquisition, 488 review and export routes.
+The [offline bundle fallback](docs/guides/BIOWULF_TRANSFER.md) requires the
+handoff's exact prerequisite commit, which may be on a public feature branch.
 
 ### Try the installed toolkit
 

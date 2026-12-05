@@ -217,12 +217,16 @@ def test_unsafe_output_is_rejected_before_matching(tmp_path, configured, monkeyp
 
 
 @pytest.mark.parametrize("protected_kind", ["checkout", "input"])
-def test_case_aliased_output_ancestor_is_rejected(tmp_path, monkeypatch, protected_kind):
+def test_output_ancestor_rejects_case_alias_but_accepts_distinct_path(
+    tmp_path, monkeypatch, protected_kind
+):
     canonical = tmp_path / "ProtectedDirectory"
     canonical.mkdir()
     alias = tmp_path / "protecteddirectory"
-    if not alias.exists() or not alias.samefile(canonical):
-        pytest.skip("Filesystem does not support alternate-case aliases")
+    same_directory = alias.exists() and alias.samefile(canonical)
+    if not same_directory:
+        alias.mkdir()
+        assert not alias.samefile(canonical)
     destination = alias / "new-parent" / "new-output"
     if protected_kind == "checkout":
         monkeypatch.setattr(WORKFLOW, "ROOT", canonical)
@@ -231,11 +235,20 @@ def test_case_aliased_output_ancestor_is_rejected(tmp_path, monkeypatch, protect
         receipt = canonical / "input.json"
         receipt.write_text("{}", encoding="utf-8")
         inputs = (receipt,)
-        # Destination would contain the input but differs only by ancestor spelling.
+        # A true alias would put the output beneath the protected input file.
+        if not same_directory:
+            (alias / "input.json").mkdir()
         destination = alias / "input.json" / "new-parent" / "new-output"
-    with pytest.raises(WORKFLOW.WorkflowError, match="new, non-symlink output"):
-        WORKFLOW._check_output(destination, inputs)
+    if same_directory:
+        with pytest.raises(WORKFLOW.WorkflowError, match="new, non-symlink output"):
+            WORKFLOW._check_output(destination, inputs)
+    else:
+        assert WORKFLOW._check_output(destination, inputs) == destination
     assert not destination.exists()
+    assert not destination.parent.exists()
+    assert set(canonical.iterdir()) == set(inputs)
+    if inputs:
+        assert inputs[0].read_bytes() == b"{}"
 
 
 def test_preflight_writes_no_application_bytecode_without_python_b(tmp_path, configured):

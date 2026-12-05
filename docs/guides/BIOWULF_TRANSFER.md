@@ -19,10 +19,11 @@ For an offline fallback using an incremental Git bundle, start in a separate
 directory. Move only reviewed source through an approved channel and into
 approved storage. First clone the public base on an approved
 networked workstation (or start from a verified local clone with the base
-object). Then use the release handoff's exact branch, base and commit:
+object). Use the handoff's public `TMEM_BASE_BRANCH`, which may be a feature
+branch rather than `main`, along with its exact base and release commits:
 
 ```bash
-git clone --single-branch --branch main https://github.com/siamakenna/tmem-neuron-aligner.git tmem-align
+git clone --single-branch --branch "$TMEM_BASE_BRANCH" https://github.com/siamakenna/tmem-neuron-aligner.git tmem-align
 cd tmem-align
 git cat-file -e "$TMEM_BASE_COMMIT^{commit}"
 git bundle verify "$TMEM_BUNDLE"

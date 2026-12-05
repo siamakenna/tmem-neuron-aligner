@@ -960,9 +960,16 @@ def test_prepare_will_not_create_an_output_under_checkout(
     elif alias == "case":
         parent = tmp_path / checkout.name.lower()
         if not parent.exists() or not parent.samefile(checkout):
-            pytest.skip("case-sensitive filesystem does not alias checkout directory")
+            parent.mkdir()
+            assert not parent.samefile(checkout)
+            proposal = read(prepare(configured, parent / "new-output"))
+            assert proposal["decision"] == "NOT_AUTHORIZED"
+            assert "authority_ref" not in proposal
+            assert not (checkout / "new-output").exists()
+            return
     else:
         parent = tmp_path / "linked-checkout"
         parent.symlink_to(checkout, target_is_directory=True)
     denial("prepare", configured, parent / "new-output", capsys)
+    assert not (parent / "new-output").exists()
     assert not (checkout / "new-output").exists()
