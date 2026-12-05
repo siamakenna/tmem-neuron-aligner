@@ -3,22 +3,116 @@ from __future__ import annotations
 from pathlib import Path
 
 import click
+import numpy as np
 import pandas as pd
 
-import numpy as np
-
-from .config import ensure_dirs, load_config, load_plate_map, load_roi_annotations, validate_config as validate
+from .config import ensure_dirs, load_config, load_plate_map, load_roi_annotations
+from .config import validate_config as validate
 from .export_zarr import export_ome_zarr
+from .nd2_tools import build_manifest, extract_nd2_selection, print_nd2_report
 from .preprocess import calculate_ic_fields_by_timepoint
 from .register import register_file_to_reference
 from .roi import build_roi_timeseries, roi_from_table
 from .stitch import stitch_folder_to_ometiff
-from .nd2_tools import build_manifest, extract_nd2_selection, print_nd2_report
 
 
 @click.group()
 def main() -> None:
     """TMEM106B month-long neuron alignment pipeline."""
+
+
+@main.group("researcher")
+def researcher_commands():
+    """Verify clearance, inspect 488 rosters, and run agreement-only diagnostics."""
+
+
+_CONFIG = click.Path(path_type=Path, dir_okay=False)
+_OUT = click.Path(path_type=Path, file_okay=False)
+_RESEARCH_ERRORS = (OSError, ValueError, TypeError, KeyError, RecursionError, RuntimeError)
+
+
+def _source_option(function):
+    return click.option(
+        "--source-root",
+        type=click.Path(path_type=Path, file_okay=False),
+        help="Verified checkout for frozen reference files (required with a wheel).",
+    )(function)
+
+
+def _research_workflow(action, **kwargs):
+    from .researcher import run_workflow, workflow_error_message
+
+    try:
+        for line in run_workflow(action, **kwargs):
+            click.echo(line)
+    except _RESEARCH_ERRORS as exc:
+        raise click.ClickException(workflow_error_message(exc, action)) from exc
+
+
+def _research_bridge(action, **kwargs):
+    from .researcher import bridge_error_message, run_bridge
+
+    try:
+        click.echo(run_bridge(action, **kwargs))
+    except _RESEARCH_ERRORS as exc:
+        raise click.ClickException(bridge_error_message(exc)) from exc
+
+
+@researcher_commands.command("preflight")
+@click.option("--config", type=_CONFIG, required=True)
+@_source_option
+def researcher_preflight_command(config, source_root):
+    """Verify the exact metadata packet without invoking matching."""
+    _research_workflow("preflight", config=config, source=source_root)
+
+
+@researcher_commands.command("run")
+@click.option("--config", type=_CONFIG, required=True)
+@click.option("--out", type=_OUT, required=True)
+@_source_option
+def researcher_run_command(config, out, source_root):
+    """Evaluate admitted 488 metadata for agreement, not accuracy."""
+    _research_workflow("run", config=config, out=out, source=source_root)
+
+
+@researcher_commands.command("prepare-admission")
+@click.option("--config", type=_CONFIG, required=True)
+@click.option("--out", type=_OUT, required=True)
+@_source_option
+def researcher_prepare_command(config, out, source_root):
+    """Write a request for exact written clearance, not an admitted packet."""
+    _research_bridge("prepare-admission", config=config, out=out, source=source_root)
+
+
+@researcher_commands.command("export-admission")
+@click.option("--config", type=_CONFIG, required=True)
+@click.option("--clearance", type=_CONFIG, required=True)
+@click.option("--expected-clearance-sha256", required=True)
+@click.option("--out", type=_OUT, required=True)
+@_source_option
+def researcher_export_command(config, clearance, expected_clearance_sha256, out, source_root):
+    """Verify exact written clearance and export the bound admission packet."""
+    _research_bridge(
+        "export-admission", config=config, out=out, source=source_root,
+        clearance=clearance, expected_clearance_sha256=expected_clearance_sha256,
+    )
+
+
+@researcher_commands.command("export-roster")
+@click.option("--request", type=_CONFIG, required=True)
+@click.option("--expected-request-sha256", required=True)
+@click.option("--out", type=_OUT, required=True)
+def researcher_roster_command(request, expected_request_sha256, out):
+    """Export a complete algorithm roster for a generated 488 test observation."""
+    from .native.roster import RosterError, export_fixture
+
+    try:
+        report = export_fixture(request, expected_request_sha256, out)
+    except RosterError as exc:
+        raise click.ClickException(str(exc)) from exc
+    except _RESEARCH_ERRORS as exc:
+        raise click.ClickException("Check the locked fixture request and use a new private output.") from exc
+    click.echo(f"SOFTWARE_FIXTURE_ONLY: {report['population_status']} · nuclear_roster.json")
 
 
 @main.command("demo")
