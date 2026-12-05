@@ -1,15 +1,28 @@
 # Continue on another workstation
 
-Bring over the exact source revision and this repository's [agent instructions](../../AGENTS.md).
-Open that checkout as a project in Codex. Use the existing project state and
-evidence files for the durable record, and check their dates before relying on
-an execution status. Keep any host-specific settings in the appropriate local or
-managed profile. A reviewed source-only `.codex` project setup can travel with
-the source once the original machine's setup is captured. Credentials, personal
-configuration, transcripts, and unpublished study artifacts belong in their
-approved systems. A new workstation needs its own supported Python environment
-and access to any authorized data. Install permissions on one device do not
-transfer to another.
+Start from the public GitHub repository and use the reviewed branch and exact
+commit in the release record. Use a fresh checkout; do not replace another
+workstation's active checkout or experiment files.
+
+```bash
+git clone --single-branch --branch "$TMEM_BRANCH" https://github.com/siamakenna/tmem-neuron-aligner.git tmem-align
+cd tmem-align
+git merge-base --is-ancestor "$TMEM_COMMIT" "origin/$TMEM_BRANCH"
+git switch --detach "$TMEM_COMMIT"
+test "$(git rev-parse HEAD)" = "$TMEM_COMMIT"
+```
+
+On an offline workstation, use a verified source-only snapshot or incremental
+bundle as a fallback. Verify its transfer digest and exact source binding.
+Do not copy a mixed research checkout or use recurring ZIP transfers in place
+of the public source branch.
+
+Open the pinned checkout as a project in Codex. Read the project
+[agent instructions](../../AGENTS.md) and [development commands](../../CLAUDE.md).
+Credentials, personal settings, authentication sockets, transcripts and
+unpublished study artifacts belong in their approved systems. Use a fresh
+Python environment; a receiving device needs its own approved data access.
+See [source-only releases](SOURCE_ONLY_RELEASE.md) for the publication boundary.
 
 ## Verify the pinned source before moving study work
 

@@ -8,13 +8,17 @@ Pipeline for month-long TMEM106B neuron imaging: ND2/TIFF → stitch → registe
 
 ## Environment
 
-`.venv` with `[nd2,dev]` extras installed. Activate with `source .venv/bin/activate`.
+Use a fresh Python 3.10+ environment from the reviewed source revision.
+The `nd2` and `viewer` extras are optional;
+see [workstation continuation](docs/guides/WORKSTATION_CONTINUATION.md).
 
 ## Commands
 
 ```bash
-# Setup (already done)
-pip install -e ".[nd2,viewer,dev]"
+# Setup for development, with optional ND2 and viewer support
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[nd2,viewer,dev]"
 
 # Tests
 pytest                          # all tests
@@ -70,5 +74,6 @@ The CLI enforces this via `mcherry_analysis_valid` in the plate map.
 - pytest runs with `-p no:napari` (avoids napari plugin auto-loading)
 - Ruff line length: 100
 - ND2 support is optional (`[nd2]` extra)
-- Image data is at `/Users/pmihack/claire/tmem_2026/data`; only code/configs/metadata are committed
+- Keep authentic image inputs, analysis outputs and machine-specific settings outside the checkout.
+  Follow the [source-only release boundary](docs/guides/SOURCE_ONLY_RELEASE.md).
 - `docs/` hosts GitHub Pages HTML dashboards for QC review
