@@ -2,6 +2,9 @@
 
 ## Install and open the generated example
 
+For a clean wheel installation, synthetic smoke test, and a second-device
+handoff, see the [workstation continuation guide](docs/guides/WORKSTATION_CONTINUATION.md).
+
 Use the supplied private wheel with Python 3.10 or newer. This build was
 verified on macOS arm64 with Python 3.12.16.
 
