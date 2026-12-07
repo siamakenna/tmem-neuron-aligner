@@ -184,6 +184,112 @@ source paths. A registered draft is not an independent roster or identity
 attestation, and cannot supply frozen production links. Treat output as
 private even when a source-only software release is cleared.
 
+### Produce and replay a native 488 plane from original ND2
+
+Use the installed `nd2` extra. Start with an independently reviewed original
+physical field, not a stitched well, stored mosaic of unverified support,
+projection, registered derivative, or an output reconstructed from filenames.
+The producer reads one exact indexed selection and keeps its stored numeric
+values unchanged. It never performs correction, calibration, or registration.
+Finite positive XY detector voxel sizes, when reported by the decoder, are
+metadata only and do not attest optical calibration.
+
+Prepare a private data root with separate branches, for example
+`originals/field.nd2` and an existing `work` directory for the new bundle.
+Use a root and destinations outside Git, with no symbolic links. Supply a
+reviewed selection JSON with these exact fields. The values below are invented
+examples, including a noncanonical channel order. Replace the placeholder
+digest and all example provenance with independently documented values; this
+example is not itself an authorized acquisition.
+
+```json
+{
+  "schema_version": "tmem.local_488_nd2_selection.v1",
+  "well": "A01",
+  "site_or_scope": "example-field",
+  "day": 8,
+  "site_evidence_ref": "example-reviewed-field",
+  "channel_mapping_evidence_ref": "example-reviewed-channels",
+  "producer_ref": "example-acquisition-producer",
+  "support": "ORIGINAL_PHYSICAL_FIELD",
+  "original": {
+    "path": "originals/field.nd2",
+    "size_bytes": 123456,
+    "sha256": "<exact-original-file-sha256>",
+    "id": "example-source",
+    "frame_id": "example-native-frame",
+    "acquisition_id": "example-acquisition"
+  },
+  "indices": {"position": 1, "time": 0, "z": 1},
+  "header": {
+    "axis_order": ["P", "Z", "C", "Y", "X"],
+    "sizes": {"P": 2, "Z": 2, "C": 3, "Y": 48, "X": 56},
+    "dtype": "uint16",
+    "channel_names": ["raw-red", "raw-green", "raw-violet"],
+    "is_rgb": false
+  },
+  "channel_map": {"405": "raw-violet", "561": "raw-red", "488": "raw-green"},
+  "segmentation": {}
+}
+```
+
+Indices are zero-based in this acquisition, not longitudinal day numbers.
+A missing singleton P, T or Z axis requires index `0` and is recorded as
+`NA` in the roster selector. Channel 488 is selected by its exact reviewed
+label; the example derives index `1`. Require exact native header labels
+and order, non-RGB three-channel YX data, supported numeric dtype, no more
+than 100,000 possible P/T/Z combinations, and the existing roster bounds on
+the source file and selected plane. Raw ND2 experiment loops must agree
+with the reviewed axis order, lengths and stored sequence count. Duplicate
+or unsupported loops are refused even when the decoder's summary hides them.
+The decoder can load the packed channels
+of that one frame internally. Only the selected 488 plane leaves the producer
+and reporter pixels never inform a roster or identity decision. An all-zero
+488 plane is refused because some ND2 decoders silently substitute zeros for
+missing frames. A nonzero-background plane can still lead to an observed-empty
+detector result.
+
+The custodian supplies separate extraction authorization and communicates its
+exact SHA-256 independently. The extraction/replay clearance JSON has exactly
+`schema_version: "tmem.local_488_nd2_extraction_clearance.v1"`,
+`purpose: "LOCAL_ND2_488_EXTRACTION_AND_REPLAY_ONLY"`, `decision: "APPROVED"`,
+an opaque `authority_ref`, and `selection_sha256` over the exact selection
+JSON. The software does not authenticate the authority, verify physical site
+correspondence independently, or create an approval.
+
+```bash
+tmem-align researcher produce-local-488-plane \
+  --selection "$REVIEWED_SELECTION" --extraction-clearance "$EXTRACTION_CLEARANCE" \
+  --expected-extraction-clearance-sha256 "$EXTRACTION_CLEARANCE_SHA" \
+  --data-root "$PRIVATE_DATA_ROOT" --out "$PRIVATE_DATA_ROOT/work/new-field"
+tmem-align researcher verify-local-488-plane \
+  --selection "$REVIEWED_SELECTION" --extraction-clearance "$EXTRACTION_CLEARANCE" \
+  --expected-extraction-clearance-sha256 "$EXTRACTION_CLEARANCE_SHA" \
+  --data-root "$PRIVATE_DATA_ROOT" --bundle "$PRIVATE_DATA_ROOT/work/new-field"
+```
+
+Replay is read-only: it rehashes the original, decodes the same indexed
+selection again, then compares the exact plane, request, producer receipt
+and completion bytes. Keep the bundle at its original root-relative
+location. An extraction or replay result is reproducibility evidence,
+not independent authorization or biological accuracy. A bundle without
+`extraction.json` is incomplete; use a new destination rather than
+overwriting it.
+
+The bundle has the exact `request.json` and `producer.json` required by
+`export-local-roster`. The roster analysis custodian reviews those exact
+bytes and issues a **separate** roster-analysis clearance and independently
+communicated digest. Use the same data root for the original and bundle,
+and place the new roster output outside that root:
+
+```bash
+tmem-align researcher export-local-roster \
+  --request "$PRIVATE_DATA_ROOT/work/new-field/request.json" \
+  --producer-receipt "$PRIVATE_DATA_ROOT/work/new-field/producer.json" \
+  --clearance "$ROSTER_CLEARANCE" --expected-clearance-sha256 "$ROSTER_CLEARANCE_SHA" \
+  --data-root "$PRIVATE_DATA_ROOT" --out "$PRIVATE_ROSTER_OUTPUT"
+```
+
 ## Choose your starting point
 
 **Authorized original acquisitions.** Follow the [full acquisition runbook](../../tools/full_dataset_v2/README.md):

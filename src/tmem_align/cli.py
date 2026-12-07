@@ -139,6 +139,43 @@ def researcher_local_roster_command(request, producer_receipt, clearance, expect
     click.echo(f"{report['local_ingress']['assurance']}: {report['population_status']} · nuclear_roster.json")
 
 
+def _selection_options(function):
+    for name, metavar in (
+        ("--data-root", "DIRECTORY"), ("--expected-extraction-clearance-sha256", "HEX"),
+        ("--extraction-clearance", "FILE"), ("--selection", "FILE"),
+    ):
+        function = click.option(name, metavar=metavar, required=True)(function)
+    return function
+
+
+def _research_nd2_selection(location, *, verify=False, **kwargs):
+    from .native.nd2_roster_producer import run_selection
+    from .native.roster import RosterError
+
+    try:
+        click.echo(run_selection(location=location, verify=verify, **kwargs))
+    except RosterError as exc:
+        raise click.ClickException(str(exc)) from None
+    except _RESEARCH_ERRORS:
+        raise click.ClickException("Check the bound native 488 selection and private paths.") from None
+
+
+@researcher_commands.command("produce-local-488-plane")
+@_selection_options
+@click.option("--out", metavar="DIRECTORY", required=True)
+def researcher_produce_local_488_plane(out, **kwargs):
+    """Extract a reviewed, explicitly cleared native 488 ND2 plane for roster use."""
+    _research_nd2_selection(out, **kwargs)
+
+
+@researcher_commands.command("verify-local-488-plane")
+@_selection_options
+@click.option("--bundle", metavar="DIRECTORY", required=True)
+def researcher_verify_local_488_plane(bundle, **kwargs):
+    """Read-only replay of a reviewed native 488 extraction against its bundle."""
+    _research_nd2_selection(bundle, verify=True, **kwargs)
+
+
 @main.command("demo")
 @click.option("--out", type=click.Path(path_type=Path), required=True)
 @click.option("--resume", is_flag=True, help="Reuse a verified complete demo for this exact runtime.")
