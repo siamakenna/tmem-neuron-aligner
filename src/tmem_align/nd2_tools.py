@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from math import prod
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -110,6 +111,32 @@ def build_manifest(
     return df
 
 
+def _select_nd2_array(image, requested, max_read_bytes, *, synchronous=False):
+    """Index the reader's native order and bound the selected array before compute."""
+    data = image.to_dask(wrapper=False) if synchronous else image.to_dask()
+    selection: list[Any] = []
+    remaining_axes: list[str] = []
+    for axis in image.sizes:
+        index = requested.get(axis)
+        if index is None:
+            selection.append(slice(None))
+            remaining_axes.append(axis)
+        else:
+            if index < 0 or index >= int(image.sizes[axis]):
+                raise IndexError(f"{axis} index {index} outside 0..{int(image.sizes[axis]) - 1}")
+            selection.append(index)
+
+    selected = data[tuple(selection)]
+    estimated_read_bytes = prod(selected.shape) * np.dtype(selected.dtype).itemsize
+    if estimated_read_bytes > max_read_bytes:
+        raise ValueError(
+            f"Requested ND2 subset is estimated at {estimated_read_bytes:,} bytes, "
+            f"which exceeds max_read_bytes={max_read_bytes:,}. Select fewer indices."
+        )
+    pixels = selected.compute(scheduler="synchronous") if synchronous else selected.compute()
+    return np.asarray(pixels), remaining_axes
+
+
 def extract_nd2_selection(
     nd2_path: str | Path,
     output_path: str | Path,
@@ -134,28 +161,7 @@ def extract_nd2_selection(
 
     requested = {"P": position, "T": time, "C": channel, "Z": z}
     with nd2.ND2File(nd2_path) as image:
-        axis_order = list(image.sizes.keys())
-        data = image.to_dask()
-        selection: list[Any] = []
-        remaining_axes: list[str] = []
-        for axis in axis_order:
-            index = requested.get(axis)
-            if index is None:
-                selection.append(slice(None))
-                remaining_axes.append(axis)
-            else:
-                if index < 0 or index >= int(image.sizes[axis]):
-                    raise IndexError(f"{axis} index {index} outside 0..{int(image.sizes[axis]) - 1}")
-                selection.append(index)
-
-        selected = data[tuple(selection)]
-        estimated_read_bytes = int(np.prod(selected.shape, dtype=np.int64)) * np.dtype(selected.dtype).itemsize
-        if estimated_read_bytes > max_read_bytes:
-            raise ValueError(
-                f"Requested ND2 subset is estimated at {estimated_read_bytes:,} bytes, "
-                f"which exceeds max_read_bytes={max_read_bytes:,}. Select fewer indices."
-            )
-        arr = np.asarray(selected.compute())
+        arr, remaining_axes = _select_nd2_array(image, requested, max_read_bytes)
 
     if max_project_z and "Z" in remaining_axes:
         z_axis = remaining_axes.index("Z")
