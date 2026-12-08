@@ -1,0 +1,36 @@
+{
+  "schema_version": "tmem.registered_admission_export.v1",
+  "manifest": {
+    "path": "source-metadata/FIELD_MANIFEST_PRIVATE.json",
+    "sha256": "REPLACE_WITH_EXPECTED_MANIFEST_SHA256"
+  },
+  "lineage": {
+    "path": "source-metadata/lineage.json",
+    "sha256": "REPLACE_WITH_EXPECTED_LINEAGE_SHA256"
+  },
+  "detections": {
+    "path": "source-metadata/488-detection-roster.json",
+    "sha256": "REPLACE_WITH_EXPECTED_ROSTER_SHA256"
+  },
+  "production": {
+    "path": "source-metadata/recorded-production.json",
+    "sha256": "REPLACE_WITH_EXPECTED_PRODUCTION_SHA256"
+  },
+  "tasks": [
+    {
+      "task_id": "A01__REPLACE_WITH_AUTHENTIC_SITE",
+      "completed": {
+        "path": "source-metadata/task/COMPLETED.json",
+        "sha256": "REPLACE_WITH_EXPECTED_COMPLETION_SHA256"
+      },
+      "qc": {
+        "path": "source-metadata/task/REGISTRATION_QC_PRIVATE.json",
+        "sha256": "REPLACE_WITH_EXPECTED_QC_SHA256"
+      },
+      "remaps": {
+        "path": "source-metadata/task/CHANNEL_REMAPS_PRIVATE.json",
+        "sha256": "REPLACE_WITH_EXPECTED_CHANNEL_REMAPS_SHA256"
+      }
+    }
+  ]
+}
