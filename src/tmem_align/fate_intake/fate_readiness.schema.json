@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pinned local fate-readiness configuration",
+  "description": "Metadata readiness only. The declared original scope authority and source-bound references are independently checked. No biological endpoint or fitted model is produced.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "scope", "annotations"],
+  "dependentRequired": {"native_rows": ["design"], "design": ["native_rows"]},
+  "properties": {
+    "schema": {"const": "tmem.fate_readiness_configuration.v1"},
+    "scope": {"$ref": "#/$defs/file_pin"},
+    "annotations": {"$ref": "#/$defs/file_pin"},
+    "timing_authority": {"$ref": "#/$defs/file_pin"},
+    "native_rows": {"$ref": "#/$defs/file_pin"},
+    "design": {"$ref": "#/$defs/file_pin"}
+  },
+  "$defs": {
+    "file_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1, "description": "Absolute path to a supplied JSON input."},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

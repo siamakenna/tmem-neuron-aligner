@@ -1,3 +1,3 @@
-"""TMEM neuron alignment starter package."""
+"""Source-bound TMEM106B alignment and evidence tools."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.2rc1"

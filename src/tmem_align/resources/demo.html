@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMEM106B generated demo</title><link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to evidence</a>
+<main id="main">
+<h1>TMEM106B generated demo</h1>
+<p class="scope">Generated software control with known inputs. Biological identity, condition and fate are unevaluated.</p>
+<nav aria-label="Demo evidence"><a href="trace/index.html">Processing stages</a><a href="MEASUREMENTS.csv">Generated 561 readouts</a><a href="DEMO_RESULT.json">Checks and settings</a><a href="EVIDENCE_MANIFEST.json">File manifest</a></nav>
+<h2>One well, two visits</h2>
+<p>Four overlapping tiles form each generated 96 × 96 pixel visit. The 488 plane estimates the moving-to-reference shift. The saved transform is an ordered YX pair in pixels.</p>
+<div class="views">$views</div>
+<p>Recovered shift <strong>$shift</strong>. A separate one-frame fixture tests label ownership and signed nuclear and perinuclear readouts. That frame has no temporal links.</p>
+<h2>Display box comparison</h2>
+<p>Both panels use the same image and display limits. <code>visible</code> includes values clipped high. <code>within_range</code> excludes the orange-outlined bright core pixels. Neither policy changes a mask or a measurement.</p>
+<div class="views">$boxes</div>
+<p><a href="LUT_BOXES.json">Bounds, limits, missing support and refusal checks</a></p>
+<h2>Open and verify</h2>
+<p>This folder opens offline without Python. The package verifier checks the relative file inventory and hashes, including same-size edits.</p>
+<pre>tmem-align verify /path/to/demo</pre>
+</main>
+</body>
+</html>

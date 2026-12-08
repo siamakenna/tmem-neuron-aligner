@@ -1,0 +1,14 @@
+body { margin: 0; background: #f2f5f7; color: #202935; font: 1rem/1.55 system-ui, sans-serif; }
+main { max-width: 66rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+h1, h2 { line-height: 1.15; }
+h2 { margin-top: 2rem; }
+a { color: #155a82; text-underline-offset: .15em; }
+a:focus-visible { outline: .2rem solid #9b541e; outline-offset: .2rem; }
+nav, .views { display: flex; gap: 1rem; flex-wrap: wrap; }
+.scope, figure, pre { padding: 1rem; border: 1px solid #a4b7c1; background: #fff; }
+.scope { border-left: .35rem solid #155a82; }
+figure { flex: 1 1 11rem; margin: 0; min-width: 0; }
+img { width: 100%; max-width: 16rem; display: block; image-rendering: pixelated; }
+.skip { position: absolute; left: .5rem; top: .5rem; padding: .5rem; background: white; }
+.skip:not(:focus) { clip-path: inset(50%); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }

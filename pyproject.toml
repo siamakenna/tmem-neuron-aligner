@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tmem-neuron-aligner"
-version = "0.1.0"
+version = "0.1.2rc1"
 description = "Lab-shareable pipeline for stitching, aligning, viewing, and quantifying month-long TMEM106B neuron imaging experiments."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -36,6 +36,10 @@ tmem-align = "tmem_align.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"tmem_align" = ["resources/*.html", "resources/*.css", "resources/*.json"]
+"tmem_align.fate_intake" = ["*.json"]
 
 [tool.ruff]
 line-length = 100

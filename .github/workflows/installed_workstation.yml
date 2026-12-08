@@ -1,0 +1,46 @@
+name: Installed workstation smoke
+
+on:
+  push:
+    paths:
+      - .github/workflows/installed_workstation.yml
+      - scripts/verify_installed_workstation.sh
+      - tests/test_installed_workstation_guard.py
+      - pyproject.toml
+      - README.md
+      - src/**
+  pull_request:
+    paths:
+      - .github/workflows/installed_workstation.yml
+      - scripts/verify_installed_workstation.sh
+      - tests/test_installed_workstation_guard.py
+      - pyproject.toml
+      - README.md
+      - src/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the workstation output boundary
+        run: python -m unittest discover -s tests -p test_installed_workstation_guard.py
+      - name: Build, install, and verify from outside the checkout
+        run: bash scripts/verify_installed_workstation.sh "$RUNNER_TEMP/tmem-installed-smoke"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installed-smoke-${{ matrix.os }}
+          path: ${{ runner.temp }}/tmem-installed-smoke/WORKSTATION_SMOKE.json
+          if-no-files-found: error
