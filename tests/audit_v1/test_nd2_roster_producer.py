@@ -87,7 +87,11 @@ def install_decoder(set_attr, case, *, mode="normal"):
     selection = tuple(coordinates[axis] for axis in axis_order if axis not in "YX")
     expected = pixels[selection]
     expected[:] = 0 if mode == "all-zero" else 3
-    if mode not in ("all-zero", "background"):
+    if mode == "dense":
+        for y in range(3, 80, 10):
+            for x in range(4, 80, 10):
+                expected[y:y + 4, x:x + 4] = 200
+    elif mode not in ("all-zero", "background"):
         expected[4:8, 6:10] = 200
         expected[19:24, 25:30] = 125
     trace = []
@@ -209,6 +213,36 @@ def complete_roundtrip(tmp_path, set_attr, *, background=False, entry=main):
 @pytest.mark.parametrize("background", [False, True])
 def test_nd2_to_independently_cleared_roster(tmp_path, monkeypatch, background):
     complete_roundtrip(tmp_path, monkeypatch.setattr, background=background)
+
+
+def test_dense_native_488_roster_has_no_48_detection_truncation(tmp_path, monkeypatch):
+    case = scope(tmp_path)
+    case.selection["header"]["sizes"].update(Y=86, X=86)
+    expected, trace = install_decoder(monkeypatch.setattr, case, mode="dense")
+    args = extraction_args(case)
+    produced = run("produce-local-488-plane", args, "--out", case.bundle)
+    assert produced.exit_code == 0, produced.output or produced.exception
+    np.testing.assert_array_equal(np.load(case.bundle / "plane.npy", allow_pickle=False), expected)
+    replayed = run("verify-local-488-plane", args, "--bundle", case.bundle)
+    assert replayed.exit_code == 0, replayed.output or replayed.exception
+    assert trace == ["header", "lazy", "header", "lazy"]
+
+    roster_options = roster_args(case)
+    exported = []
+    for name in ("dense-roster", "dense-replay-roster"):
+        target = case.base / name
+        result = run("export-local-roster", roster_options, "--out", target)
+        assert result.exit_code == 0, result.output or result.exception
+        exported.append(tuple((target / f).read_bytes() for f in ("nuclear_roster.json", "labels.npy")))
+    assert exported[0] == exported[1]
+
+    manifest = json.loads(exported[0][0])
+    detections = manifest["detections"]
+    assert manifest["population_status"] == "OBSERVED"
+    assert manifest["segmentation"]["retained_count"] == len(detections) == 64
+    assert len({row["detection_uid"] for row in detections}) == 64
+    assert {row["area_px"] for row in detections} == {16}
+    assert manifest["segmentation"]["labels_file_sha256"] == roster._sha(exported[0][1])
 
 
 def test_absent_axes_have_explicit_zero_and_na_in_selector(tmp_path, monkeypatch):
