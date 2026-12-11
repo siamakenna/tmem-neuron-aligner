@@ -144,7 +144,8 @@ def _settings(settings):
             )
 
 
-def _validate_request(request, plane_bytes):
+def _validate_request_metadata(request):
+    """Validate the declaration without inspecting a supplied plane payload."""
     _fields(request, REQUEST_FIELDS, "observation request")
     _need(request["schema_version"] == REQUEST_SCHEMA, "Unsupported roster request schema.")
     _need(
@@ -173,18 +174,13 @@ def _validate_request(request, plane_bytes):
     )
     original, registered, transform = (request[name] for name in ("original", "registered", "transform"))
     observed = request["status"] == "observed"
-    if request["evidence_type"] == FIXTURE and observed:
-        _need(
-            plane_bytes == fixture_plane_bytes(request["fixture"]),
-            "Software fixtures must use the exact internally generated plane.",
-        )
-    else:
+    if request["evidence_type"] != FIXTURE or not observed:
         _need(request["fixture"] is None, "No built-in fixture is allowed for this evidence status.")
     if original is not None:
         _source(original, original=True)
     if not observed:
         _need(
-            request["plane"] is None and plane_bytes is None
+            request["plane"] is None
             and registered is None and transform is None
             and (original is None and request["registration_qc"] == "missing"
                  if request["status"] == "missing" else request["registration_qc"] in ("fail", "unclear")),
@@ -214,6 +210,22 @@ def _validate_request(request, plane_bytes):
             "Require a distinct, already-registered, uncropped 488 field with an exact translation.",
         )
         shape = registered["shape_yx"]
+    return shape
+
+
+def _validate_request(request, plane_bytes):
+    shape = _validate_request_metadata(request)
+    if shape is None:
+        _need(
+            plane_bytes is None,
+            "Missing or failed observations cannot claim a measured plane or registered geometry.",
+        )
+        return None
+    if request["evidence_type"] == FIXTURE:
+        _need(
+            plane_bytes == fixture_plane_bytes(request["fixture"]),
+            "Software fixtures must use the exact internally generated plane.",
+        )
     return _checked_plane(plane_bytes, request["plane"], shape)
 
 

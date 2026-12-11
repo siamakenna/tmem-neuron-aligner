@@ -94,15 +94,201 @@ sparse-compatible candidates (`x_px` is column, `y_px` is row) but is
 incomplete until independently attested. A cropped native whole-well result
 cannot be converted into a PR15 field roster by naming it registered.
 
-The CLI accepts only the exact internally generated fixture and never reads
-an external plane. The checked pure `build_observation(request, plane_bytes)`
-interface accepts `SOURCE_BOUND_488` with `fixture: null` and an explicitly
-selected numeric YX NPY payload only after the caller has separately secured
-scope-specific pixel authorization. It does not authenticate that authority,
-prove the selector's physical site, attest detections or create frozen links.
-Authentic CLI pixel ingress is not available. A file digest does not grant
-permission, and the comparison clearance below does not authorize preparing
-new image planes.
+The `export-roster` command remains generated-fixture-only. The separate
+local workflow below requires purpose-specific input approval. A file digest
+does not grant permission, and the comparison clearance below does not
+authorize preparing new image planes.
+
+### Export a locally authorized 488 nuclear roster
+
+1. An independent acquisition-side producer extracts the selected 488 plane
+   as a contiguous numeric YX `.npy` without pickle. Use the request fields
+   above with `evidence_type: SOURCE_BOUND_488` and `fixture: null`. Supply the
+   original acquisition ID, original file digest, physical well/site/day, and
+   exact original selector (terminal `c=` is the producer-confirmed 488
+   index, not a fixed number). Supply the exact plane file digest and array
+   digest from `segmentation_array_sha256`. Native requests carry no remap;
+   for registered requests bind the exact original and uncropped registered
+   field, signed transform, matching YX shape and registered selector above.
+   Declare calibration as `applied`, `not_applied` or `unknown`. If applied,
+   bind the exact calibration receipt in the request and in the file roles.
+2. The producer provides a separate JSON receipt referencing the exact
+   request bytes. Example structure only (the digest placeholder is not valid
+   input; paths and sizes are invented):
+
+   ```json
+   {
+     "schema_version": "tmem.local_488_roster_producer.v1",
+     "producer_ref": "example-producer-001",
+     "request_sha256": "<exact-request-sha256>",
+     "original_488_index": 1,
+     "files": {
+       "original": {"path": "original/example.nd2", "size_bytes": 2048},
+       "registered": null,
+       "plane": {"path": "extracted/example.npy", "size_bytes": 5504},
+       "calibration_receipt": null
+     }
+   }
+   ```
+
+   Each required role has exactly `path` and `size_bytes`. Paths are
+   relative to the explicit data root, not the working directory; links,
+   traversal, URL locators and nonregular files are refused. Original
+   `.nd2`/`.npy` and registered `.npy`/`.npy.gz` files are hashed, never
+   decoded (8 GiB per file). Only the exact selected `.npy` is decoded
+   (up to 4,194,304 pixels); calibration receipts use bounded `.json`. The
+   baseline algorithm is unchanged. No implicit extraction, tiling,
+   registration, Cellpose, model downloads or reporter input.
+3. The authorized data custodian provides approval for these exact request
+   and producer bytes and separately communicates the clearance file digest.
+   The approval JSON has exactly:
+
+   ```json
+   {
+     "schema_version": "tmem.local_488_roster_clearance.v1",
+     "purpose": "LOCAL_488_NUCLEAR_ROSTER_ONLY",
+     "decision": "APPROVED",
+     "authority_ref": "example-custodian-001",
+     "request_sha256": "<exact-request-sha256>",
+     "producer_receipt_sha256": "<exact-producer-receipt-sha256>"
+   }
+   ```
+
+   Metadata files must be bounded (64 KiB), regular, JSON without duplicate
+   keys or nonfinite numbers. Use opaque, stable physical-site, acquisition,
+   source, frame, transform evidence/assurance, producer and authority
+   references, not paths or URLs: 1–128 ASCII characters, with a leading
+   letter or digit and then letters, digits, dots, underscores, colons or
+   hyphens. The software verifies exact byte locks, not an institutional
+   grant, authority signature, calibration quality or independent derivation
+   of the extracted channel. Do not self-issue approval to get past this gate.
+4. Run locally with an explicit, nonblank data root and fresh destination
+   outside the checkout and input directories. Replace
+   `APPROVED_CLEARANCE_SHA` with the independently supplied digest, not one
+   calculated from an unapproved local file:
+
+   ```bash
+   tmem-align researcher export-local-roster \
+     --request request.json --producer-receipt producer.json \
+     --clearance clearance.json --expected-clearance-sha256 "$APPROVED_CLEARANCE_SHA" \
+     --data-root /path/to/approved/data --out /path/to/private/new-roster
+   ```
+
+For declared `missing` or `failed`, omit `--data-root` and set the four roles
+and `original_488_index` to null. These dispositions write no mask and claim
+no file verification. `OBSERVED_EMPTY` includes a verified zero-label mask
+for an actual supplied plane. A complete export has `nuclear_roster.json`
+and (if observed) its bound `labels.npy`; a directory without the manifest
+is incomplete. The receipt records verified file roles, sizes and digests, not
+source paths. A registered draft is not an independent roster or identity
+attestation, and cannot supply frozen production links. Treat output as
+private even when a source-only software release is cleared.
+
+### Produce and replay a native 488 plane from original ND2
+
+Use the installed `nd2` extra. Start with an independently reviewed original
+physical field, not a stitched well, stored mosaic of unverified support,
+projection, registered derivative, or an output reconstructed from filenames.
+The producer reads one exact indexed selection and keeps its stored numeric
+values unchanged. It never performs correction, calibration, or registration.
+Finite positive XY detector voxel sizes, when reported by the decoder, are
+metadata only and do not attest optical calibration.
+
+Prepare a private data root with separate branches, for example
+`originals/field.nd2` and an existing `work` directory for the new bundle.
+Use a root and destinations outside Git, with no symbolic links. Supply a
+reviewed selection JSON with these exact fields. The values below are invented
+examples, including a noncanonical channel order. Replace the placeholder
+digest and all example provenance with independently documented values; this
+example is not itself an authorized acquisition.
+
+```json
+{
+  "schema_version": "tmem.local_488_nd2_selection.v1",
+  "well": "A01",
+  "site_or_scope": "example-field",
+  "day": 8,
+  "site_evidence_ref": "example-reviewed-field",
+  "channel_mapping_evidence_ref": "example-reviewed-channels",
+  "producer_ref": "example-acquisition-producer",
+  "support": "ORIGINAL_PHYSICAL_FIELD",
+  "original": {
+    "path": "originals/field.nd2",
+    "size_bytes": 123456,
+    "sha256": "<exact-original-file-sha256>",
+    "id": "example-source",
+    "frame_id": "example-native-frame",
+    "acquisition_id": "example-acquisition"
+  },
+  "indices": {"position": 1, "time": 0, "z": 1},
+  "header": {
+    "axis_order": ["P", "Z", "C", "Y", "X"],
+    "sizes": {"P": 2, "Z": 2, "C": 3, "Y": 48, "X": 56},
+    "dtype": "uint16",
+    "channel_names": ["raw-red", "raw-green", "raw-violet"],
+    "is_rgb": false
+  },
+  "channel_map": {"405": "raw-violet", "561": "raw-red", "488": "raw-green"},
+  "segmentation": {}
+}
+```
+
+Indices are zero-based in this acquisition, not longitudinal day numbers.
+A missing singleton P, T or Z axis requires index `0` and is recorded as
+`NA` in the roster selector. Channel 488 is selected by its exact reviewed
+label; the example derives index `1`. Require exact native header labels
+and order, non-RGB three-channel YX data, supported numeric dtype, no more
+than 100,000 possible P/T/Z combinations, and the existing roster bounds on
+the source file and selected plane. Raw ND2 experiment loops must agree
+with the reviewed axis order, lengths and stored sequence count. Duplicate
+or unsupported loops are refused even when the decoder's summary hides them.
+The decoder can load the packed channels
+of that one frame internally. Only the selected 488 plane leaves the producer
+and reporter pixels never inform a roster or identity decision. An all-zero
+488 plane is refused because some ND2 decoders silently substitute zeros for
+missing frames. A nonzero-background plane can still lead to an observed-empty
+detector result.
+
+The custodian supplies separate extraction authorization and communicates its
+exact SHA-256 independently. The extraction/replay clearance JSON has exactly
+`schema_version: "tmem.local_488_nd2_extraction_clearance.v1"`,
+`purpose: "LOCAL_ND2_488_EXTRACTION_AND_REPLAY_ONLY"`, `decision: "APPROVED"`,
+an opaque `authority_ref`, and `selection_sha256` over the exact selection
+JSON. The software does not authenticate the authority, verify physical site
+correspondence independently, or create an approval.
+
+```bash
+tmem-align researcher produce-local-488-plane \
+  --selection "$REVIEWED_SELECTION" --extraction-clearance "$EXTRACTION_CLEARANCE" \
+  --expected-extraction-clearance-sha256 "$EXTRACTION_CLEARANCE_SHA" \
+  --data-root "$PRIVATE_DATA_ROOT" --out "$PRIVATE_DATA_ROOT/work/new-field"
+tmem-align researcher verify-local-488-plane \
+  --selection "$REVIEWED_SELECTION" --extraction-clearance "$EXTRACTION_CLEARANCE" \
+  --expected-extraction-clearance-sha256 "$EXTRACTION_CLEARANCE_SHA" \
+  --data-root "$PRIVATE_DATA_ROOT" --bundle "$PRIVATE_DATA_ROOT/work/new-field"
+```
+
+Replay is read-only: it rehashes the original, decodes the same indexed
+selection again, then compares the exact plane, request, producer receipt
+and completion bytes. Keep the bundle at its original root-relative
+location. An extraction or replay result is reproducibility evidence,
+not independent authorization or biological accuracy. A bundle without
+`extraction.json` is incomplete; use a new destination rather than
+overwriting it.
+
+The bundle has the exact `request.json` and `producer.json` required by
+`export-local-roster`. The roster analysis custodian reviews those exact
+bytes and issues a **separate** roster-analysis clearance and independently
+communicated digest. Use the same data root for the original and bundle,
+and place the new roster output outside that root:
+
+```bash
+tmem-align researcher export-local-roster \
+  --request "$PRIVATE_DATA_ROOT/work/new-field/request.json" \
+  --producer-receipt "$PRIVATE_DATA_ROOT/work/new-field/producer.json" \
+  --clearance "$ROSTER_CLEARANCE" --expected-clearance-sha256 "$ROSTER_CLEARANCE_SHA" \
+  --data-root "$PRIVATE_DATA_ROOT" --out "$PRIVATE_ROSTER_OUTPUT"
+```
 
 ## Choose your starting point
 
