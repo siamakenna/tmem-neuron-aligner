@@ -286,7 +286,8 @@ def test_wheel_roster_refuses_absolute_output_in_another_checkout(
 
 
 def test_explicit_frozen_reference_bytes_not_cwd_or_supplied_diagnostics(tmp_path, monkeypatch):
-    for relative in source_context.PINNED:
+    for relative in (*source_context.PINNED, *source_context._LEGACY_FILES.values(),
+                     "src/tmem_align/well_workflows/anchored.py"):
         dest = tmp_path / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes((ROOT / relative).read_bytes())
@@ -311,3 +312,33 @@ def test_explicit_frozen_reference_bytes_not_cwd_or_supplied_diagnostics(tmp_pat
         frozen.symlink_to(ROOT / "configs/unified_tmem_frozen.json")
         with pytest.raises(source_context.SourceReferenceError, match="without symbolic links"):
             sparse_tracking_benchmark.baseline_snapshot()
+
+
+def test_frozen_reference_profiles_do_not_mix_writers_or_accept_damaged_archives(tmp_path):
+    pilot = "scripts/run_260213_longitudinal_pilot.py"
+    registration = "src/tmem_align/register.py"
+    moved = "src/tmem_align/well_workflows/anchored.py"
+    archive = {pilot: "docs/reference_source/36cc9830/pilot.py.txt",
+               registration: "docs/reference_source/36cc9830/register.py.txt"}
+    for logical, saved in archive.items():
+        dest = tmp_path / logical
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes((ROOT / saved).read_bytes())
+    with source_context.reference_source(tmp_path):
+        for logical in archive:
+            assert sha(source_context.frozen_source_bytes(logical)) == source_context.PINNED[logical]
+        (tmp_path / pilot).write_bytes((ROOT / pilot).read_bytes())
+        with pytest.raises(source_context.SourceReferenceError):
+            source_context.frozen_source_bytes(registration)
+        for name in (registration, moved, *archive.values()):
+            dest = tmp_path / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes((ROOT / name).read_bytes())
+        assert sha(source_context.frozen_source_bytes(registration)) == source_context.PINNED[registration]
+        for name in (moved, archive[pilot], pilot):
+            dest = tmp_path / name
+            original = dest.read_bytes()
+            dest.write_bytes(original + b"# changed")
+            with pytest.raises(source_context.SourceReferenceError):
+                source_context.frozen_source_bytes(pilot)
+            dest.write_bytes(original)

@@ -66,6 +66,15 @@ def declared_record(label):
     return {"bytes": 708, "mtime_ns": 612, "inode": 3, "sha256": sha(label.encode())}
 
 
+def historical_writer_file(name):
+    # The synthetic writer is the historical producer recorded by these receipts.
+    preserved = {
+        "scripts/run_260213_longitudinal_pilot.py": "docs/reference_source/36cc9830/pilot.py.txt",
+        "src/tmem_align/register.py": "docs/reference_source/36cc9830/register.py.txt",
+    }
+    return ROOT / preserved.get(name, name)
+
+
 def writer_source():
     engine = ROOT / "tools/full_dataset_v2"
     project_files = (
@@ -76,7 +85,7 @@ def writer_source():
         "src/tmem_align/audit_v1/plate_preflight.py",
     )
     return {
-        "project_files": {name: sha((ROOT / name).read_bytes()) for name in project_files},
+        "project_files": {name: sha(historical_writer_file(name).read_bytes()) for name in project_files},
         "engine_files": {
             name: sha((engine / name).read_bytes())
             for name in ("full_dataset.py", "project_adapter.py")
@@ -740,6 +749,7 @@ def test_prepare_refuses_malformed_or_unbound_evidence(
         "mosaic",
         "brightfield",
         "changed-writer",
+        "integrated-writer-without-historical-receipt",
         "site-proof-hash",
     ],
 )
@@ -787,6 +797,12 @@ def test_prepare_refuses_bad_or_unsupported_pr15_receipts(
         edit_manifest(configured, lambda doc: doc["tasks"][0].update(scope="well_mosaic_series"))
     elif fault == "brightfield":
         edit_manifest(configured, lambda doc: doc.update(planned_modality="brightfield"))
+    elif fault == "integrated-writer-without-historical-receipt":
+        live = {
+            "scripts/run_260213_longitudinal_pilot.py": "053a8ae1c29fa3ffb8a8b4e161b5d11b1640cf23455fb262345e6afea6f636bd",
+            "src/tmem_align/register.py": "4ad8e22f1c74fe013c968b2ecd531401ac566003a34b205eec80d831be73d230",
+        }
+        edit_manifest(configured, lambda doc: doc["source"]["project_files"].update(live))
     elif fault == "changed-writer":
         edit_manifest(
             configured,
@@ -953,7 +969,7 @@ def test_prepare_will_not_create_an_output_under_checkout(
     ):
         candidate = checkout / relative
         candidate.parent.mkdir(exist_ok=True, parents=True)
-        candidate.write_bytes((ROOT / relative).read_bytes())
+        candidate.write_bytes(historical_writer_file(relative).read_bytes())
     monkeypatch.setattr(exporter, "REPO", checkout)
     if alias == "direct":
         parent = checkout

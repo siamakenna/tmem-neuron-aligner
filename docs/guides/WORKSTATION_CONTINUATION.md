@@ -73,3 +73,11 @@ GitHub Actions and uploads the generated software receipt per operating system.
 The workstation check covers the installed commands and generated fixture.
 Authentic ND2 execution, count agreement, and scientific validation have their
 own evidence and acceptance checks.
+
+For commands that require `--source-root`, the original frozen checkout remains
+valid. The integrated checkout also carries two digest-checked historical
+reference files under `docs/reference_source/36cc9830/`. They are inert inputs
+for historical snapshots and writer-receipt checks. The active registration
+code remains at its usual package paths. The reader verifies the supported
+checkout layout, including the moved alignment implementation, before using
+an archived reference. A receipt claiming a different writer still fails.

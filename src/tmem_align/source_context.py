@@ -23,6 +23,19 @@ PINNED = {
 }
 
 
+# Two live source files changed on main while historical receipts still refer
+# to their pre-integration bytes. The refactored launcher delegates to anchored.py.
+_LEGACY_FILES = {
+    "scripts/run_260213_longitudinal_pilot.py": "docs/reference_source/36cc9830/pilot.py.txt",
+    "src/tmem_align/register.py": "docs/reference_source/36cc9830/register.py.txt",
+}
+_INTEGRATED_SHA256 = {
+    "scripts/run_260213_longitudinal_pilot.py": "053a8ae1c29fa3ffb8a8b4e161b5d11b1640cf23455fb262345e6afea6f636bd",
+    "src/tmem_align/register.py": "4ad8e22f1c74fe013c968b2ecd531401ac566003a34b205eec80d831be73d230",
+    "src/tmem_align/well_workflows/anchored.py": "3edd34397373599bac52cac73f7fb985088a0671cbcd32c0e86cd66a4acb6a41",
+}
+
+
 class SourceReferenceError(ValueError):
     """An actionable error deliberately not containing file names from inputs."""
 
@@ -64,17 +77,35 @@ def reference_path(relative):
     return _plain(source_root() / relative)
 
 
-def frozen_source_bytes(relative):
-    expected = PINNED[relative]
+def _read_reference(relative):
     path = reference_path(relative)
     try:
         with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as data:
             info = os.fstat(data.fileno())
             if not stat.S_ISREG(info.st_mode) or info.st_size > 1024 * 1024:
                 raise SourceReferenceError("Frozen reference is not a bounded regular file.")
-            value = data.read(1024 * 1024 + 1)
+            return data.read(1024 * 1024 + 1)
     except OSError:
         raise SourceReferenceError("Verified frozen reference files are missing or unreadable.") from None
+
+
+def frozen_source_bytes(relative):
+    """Return the historical reference bytes, even from a supported newer checkout."""
+    expected = PINNED[relative]
+    if relative in _LEGACY_FILES:
+        live = {name: _read_reference(name) for name in _LEGACY_FILES}
+        hashes = {name: hashlib.sha256(value).hexdigest() for name, value in live.items()}
+        if all(hashes[name] == PINNED[name] for name in live):
+            return live[relative]
+        moved = "src/tmem_align/well_workflows/anchored.py"
+        if any(hashes[name] != _INTEGRATED_SHA256[name] for name in live):
+            raise SourceReferenceError("Frozen reference bytes do not match the supported source.")
+        if hashlib.sha256(_read_reference(moved)).hexdigest() != _INTEGRATED_SHA256[moved]:
+            raise SourceReferenceError("Frozen reference bytes do not match the supported source.")
+        # Only this exact live layout may supply the historical copies. No new
+        # producer fingerprints gain admission through the snapshot resolver.
+        relative = _LEGACY_FILES[relative]
+    value = _read_reference(relative)
     if hashlib.sha256(value).hexdigest() != expected:
         raise SourceReferenceError("Frozen reference bytes do not match the supported source.")
     return value
