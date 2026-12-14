@@ -24,6 +24,12 @@ unpublished study artifacts belong in their approved systems. Use a fresh
 Python environment; a receiving device needs its own approved data access.
 See [source-only releases](SOURCE_ONLY_RELEASE.md) for the publication boundary.
 
+Check the dates in the project state and evidence files before relying on a
+recorded execution status. Keep host-specific settings in the appropriate local
+or managed profile. A reviewed source-only `.codex` project setup can travel
+with the source once the original setup is captured. Confirm installation
+permissions on the receiving workstation.
+
 ## Verify the pinned source before moving study work
 
 From the checked-out repository, use approved Python 3.10 or newer and an

@@ -10,6 +10,15 @@ from .io import normalize_to_2d, read_image, write_ome_tiff
 from .registration_qc import robust_registration_image
 
 
+class RegistrationLimitError(ValueError):
+    """Native estimate rejected before interpolation; not an accepted shift."""
+    def __init__(self, rejected_shift_yx, phase_error, max_shift_pixels):
+        self.rejected_shift_yx = tuple(float(v) for v in rejected_shift_yx)
+        self.phase_error = float(phase_error)
+        self.max_shift_pixels = max_shift_pixels
+        super().__init__(f"Estimated shift {self.rejected_shift_yx} exceeds max_shift_pixels={max_shift_pixels}")
+
+
 def register_translation(
     reference: np.ndarray,
     moving: np.ndarray,
@@ -109,7 +118,7 @@ def register_translation(
     if max_shift_pixels is not None and (abs(dy) > max_shift_pixels or abs(dx) > max_shift_pixels):
         emit("06_shift_guard", status="failed", why="The estimated transform exceeds the declared maximum displacement.",
              details={"dy": dy, "dx": dx, "max_shift_pixels": max_shift_pixels})
-        raise ValueError(f"Estimated shift {(dy, dx)} exceeds max_shift_pixels={max_shift_pixels}")
+        raise RegistrationLimitError((dy, dx), error, max_shift_pixels)
     registered = apply_shift(moving, dy, dx)
     selected = registered[channel_index] if channel_index is not None else normalize_to_2d(registered)
     emit("06_aligned", selected, parents=("00_reference", "01_moving", "04_reference_mask", "05_moving_mask"),
