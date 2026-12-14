@@ -77,7 +77,7 @@ def reference_path(relative):
     return _plain(source_root() / relative)
 
 
-def _read_reference(relative):
+def _read_reference(relative, *, optional=False):
     path = reference_path(relative)
     try:
         with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as data:
@@ -85,27 +85,37 @@ def _read_reference(relative):
             if not stat.S_ISREG(info.st_mode) or info.st_size > 1024 * 1024:
                 raise SourceReferenceError("Frozen reference is not a bounded regular file.")
             return data.read(1024 * 1024 + 1)
-    except OSError:
+    except OSError as exc:
+        if optional and isinstance(exc, FileNotFoundError):
+            return None
         raise SourceReferenceError("Verified frozen reference files are missing or unreadable.") from None
 
 
-def frozen_source_bytes(relative):
-    """Return the historical reference bytes, even from a supported newer checkout."""
-    expected = PINNED[relative]
-    if relative in _LEGACY_FILES:
-        live = {name: _read_reference(name) for name in _LEGACY_FILES}
-        hashes = {name: hashlib.sha256(value).hexdigest() for name, value in live.items()}
-        if all(hashes[name] == PINNED[name] for name in live):
-            return live[relative]
-        moved = "src/tmem_align/well_workflows/anchored.py"
-        if any(hashes[name] != _INTEGRATED_SHA256[name] for name in live):
-            raise SourceReferenceError("Frozen reference bytes do not match the supported source.")
-        if hashlib.sha256(_read_reference(moved)).hexdigest() != _INTEGRATED_SHA256[moved]:
-            raise SourceReferenceError("Frozen reference bytes do not match the supported source.")
-        # Only this exact live layout may supply the historical copies. No new
-        # producer fingerprints gain admission through the snapshot resolver.
-        relative = _LEGACY_FILES[relative]
-    value = _read_reference(relative)
+def _require_digest(value, expected):
     if hashlib.sha256(value).hexdigest() != expected:
         raise SourceReferenceError("Frozen reference bytes do not match the supported source.")
     return value
+
+
+def frozen_source_bytes(relative):
+    """Return verified historical bytes for the specific reference the caller needs."""
+    expected = PINNED[relative]
+    value = _read_reference(relative)
+    if relative not in _LEGACY_FILES:
+        return _require_digest(value, expected)
+
+    if hashlib.sha256(value).hexdigest() == expected:
+        # Historical subsets may omit a file the caller does not use. When
+        # its partner is present, refuse mixtures of old and new producers.
+        for name in _LEGACY_FILES:
+            if name != relative:
+                sibling = _read_reference(name, optional=True)
+                if sibling is not None:
+                    _require_digest(sibling, PINNED[name])
+        return value
+
+    # The newer layout must be complete, including the moved implementation.
+    # Never admit its live writer fingerprints as historical receipts.
+    for name, digest in _INTEGRATED_SHA256.items():
+        _require_digest(value if name == relative else _read_reference(name), digest)
+    return _require_digest(_read_reference(_LEGACY_FILES[relative]), expected)

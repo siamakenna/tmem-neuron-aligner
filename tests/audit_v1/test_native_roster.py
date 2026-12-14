@@ -342,3 +342,18 @@ def test_frozen_reference_profiles_do_not_mix_writers_or_accept_damaged_archives
             with pytest.raises(source_context.SourceReferenceError):
                 source_context.frozen_source_bytes(pilot)
             dest.write_bytes(original)
+
+
+@pytest.mark.parametrize("logical,archived", [
+    ("src/tmem_align/register.py", "docs/reference_source/36cc9830/register.py.txt"),
+    ("scripts/run_260213_longitudinal_pilot.py", "docs/reference_source/36cc9830/pilot.py.txt"),
+])
+def test_selected_historical_reference_retains_its_original_scope(tmp_path, logical, archived):
+    target = tmp_path / logical
+    target.parent.mkdir(parents=True)
+    target.write_bytes((ROOT / archived).read_bytes())
+    with source_context.reference_source(tmp_path):
+        assert sha(source_context.frozen_source_bytes(logical)) == source_context.PINNED[logical]
+        target.write_bytes((ROOT / logical).read_bytes())
+        with pytest.raises(source_context.SourceReferenceError):
+            source_context.frozen_source_bytes(logical)
