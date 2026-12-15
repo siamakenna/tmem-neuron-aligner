@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "provider": "NOT_CONFIGURED",
+  "repository": "siamakenna/tmem-neuron-aligner",
+  "base_branch": "main",
+  "branch_prefix": "automation/",
+  "max_active_items": 1,
+  "max_attempts_per_task": 2,
+  "max_runtime_seconds": 1800,
+  "max_open_prs": 2,
+  "max_new_paid_usd": "0.00",
+  "max_changed_files": 40,
+  "max_patch_bytes": 1048576,
+  "allowed_paths": [
+    "tools/durable_queue/demo.py",
+    "tests/durable_queue/test_demo.py",
+    "tests/longitudinal_counts/*.py",
+    "docs/source_integration/FORK_INTEGRATION.md"
+  ],
+  "protected_paths": [
+    ".github/**",
+    "AGENTS.md",
+    "src/**",
+    "tools/durable_queue/queue.py",
+    "tools/durable_queue/evidence.py",
+    "tools/durable_queue/cloud_pr.py",
+    "tools/durable_queue/nih_batch.py",
+    "tools/durable_queue/templates/**",
+    "tools/durable_queue/backlog.json",
+    "data/**",
+    "config/**",
+    "configs/**",
+    "**/*.nd2",
+    "**/*.mp4",
+    "**/*.csv",
+    "**/*.npz",
+    "**/*.npy",
+    "**/*.zip",
+    "**/*.bundle",
+    "**/.env"
+  ]
+}

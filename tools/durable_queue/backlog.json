@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-23",
+  "scope": "Source-only consolidation and bounded continuation. Completed acquisition processing is not a ready task.",
+  "tasks": [
+    {
+      "id": "queue-generated-contracts",
+      "kind": "fixture",
+      "state": "READY",
+      "description": "Run generated queue/evidence/Slurm-wrapper contracts and the tiny imported measurement roundtrip.",
+      "acceptance_test": "python -m unittest discover -s tests/durable_queue -v; all cases pass, authentic inputs opened=0; a second fixture run reuses hashes and performs no measurement replay.",
+      "changes_scientific_gates": false,
+      "allowed_paths": ["tools/durable_queue/demo.py", "tests/durable_queue/test_demo.py"]
+    },
+    {
+      "id": "fork-full-contracts",
+      "kind": "fixture",
+      "state": "READY",
+      "description": "Run imported fork tests and generated measurement/report integration in scoped CI; do not load segmentation models.",
+      "acceptance_test": "PYTHONPATH=src python -m pytest --import-mode=importlib -q tests/longitudinal_counts; all cases pass and no acquisitions, models or GPU are requested.",
+      "changes_scientific_gates": false,
+      "allowed_paths": ["tests/longitudinal_counts/*.py", "docs/source_integration/FORK_INTEGRATION.md"]
+    },
+    {
+      "id": "restore-private-execution-source",
+      "kind": "software",
+      "state": "BLOCKED_SOURCE",
+      "reason": "Later NIH execution commit and original recovery bundle are not available in this workspace or verified public refs. Public main and the fork are separate preserved sources.",
+      "acceptance_test": "An operator restores the existing bundle offline, verifies git bundle prerequisites/integrity and original manifest, checks the expected full commit and source bindings, and inventories its diff against the integration branch without executing science. Original bundle and frozen heads remain unchanged."
+    },
+    {
+      "id": "authoritative-condition-records",
+      "kind": "scientific",
+      "state": "BLOCKED_RECORDS",
+      "reason": "Construct/tag processing, green localization, genotype/zygosity and source-to-well/dose/replicate assignments require experiment-owner authority.",
+      "acceptance_test": "A pinned authorized-custodian registry and source-bound FINAL records cover every proposed comparison; schema, source and scope checks pass. Unknown fields remain unknown; a new reviewed execution manifest is required."
+    },
+    {
+      "id": "acquisition-lineage-and-timing",
+      "kind": "scientific",
+      "state": "BLOCKED_RECORDS",
+      "reason": "Original assembly lineage, real timestamps, pixel geometry and channel/exposure settings must be reconciled. The fork's 13-day profile cannot substitute for a 14-visit acquisition.",
+      "acceptance_test": "Authoritative manifest reconciles original acquisitions to every proposed selector, including actual intervals, channel roles, geometry, exposure and calibration availability; discrepancies remain explicit. Receipt-bound affected tasks only are proposed."
+    },
+    {
+      "id": "case-a-field-correspondence",
+      "kind": "scientific",
+      "state": "BLOCKED_REFERENCE",
+      "reason": "Existing authentic CASE_A reference decisions remain required; no new packet reconstruction is scheduled.",
+      "acceptance_test": "Source/ROI/display-bound decisions cover 12 distributed anchors (six FIT/six CHECK) plus a field judgment, with reviewer identity, independence and exposure history. CHECK stays outside parameter selection; disagreement requires adjudication."
+    },
+    {
+      "id": "mask-neighbor-and-identity-review",
+      "kind": "scientific",
+      "state": "BLOCKED_REFERENCE",
+      "reason": "A numerical ring reproduction or AI agreement does not establish anatomy, same-neuron identity or competing ownership.",
+      "acceptance_test": "Exact source/frame/label/UID-bound mask, missed-object, neighbor-competition and correspondence decisions cover the declared roster including NONE and INDETERMINATE; required reviewers agree or an independent adjudication is recorded."
+    },
+    {
+      "id": "fate-reference-evaluation",
+      "kind": "scientific",
+      "state": "BLOCKED_REFERENCE",
+      "reason": "Red dimming, nondetection and a technical gap cannot independently establish death.",
+      "acceptance_test": "Fate definitions and observability are prespecified and evaluated independently of red-expression predictors. Visible-but-unsegmented, reporter loss, technical unobservability and unresolved disappearance remain separate; no unknown is silently made alive or censored."
+    },
+    {
+      "id": "puncta-reference-evaluation",
+      "kind": "scientific",
+      "state": "BLOCKED_REFERENCE",
+      "reason": "Puncta/spatial intensity is an exploratory endpoint until detection and cell-region attribution have appropriate references.",
+      "acceptance_test": "Frozen source-bound puncta/region roster, detection definitions, saturation/background controls and independent reference decisions precede evaluation; thresholds are not tuned on held-out outcomes."
+    },
+    {
+      "id": "reviewed-nih-fixture-pilot",
+      "kind": "fixture",
+      "state": "NEEDS_APPROVAL",
+      "reason": "Batch code is prepared, but there is no authenticated NIH session or approved deployed runtime/resource profile in this workspace.",
+      "acceptance_test": "Operator stages pinned source, runtime and plan on NIH, reviews its exact SHA and resource ceilings, submits a tiny generated fixture in allocated compute, and verifies worker plus afterany collector receipts and laptop independence. No authentic image work is part of this pilot."
+    }
+  ]
+}

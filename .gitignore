@@ -42,4 +42,6 @@ benchmark-local/
 *annotations*.json
 *annotations*.csv
 *review-validation*.json
+.tmem-work/
 outputs/friday_independent_completion/
+.tmem-output-leases/

@@ -1,0 +1,11 @@
+{
+  "schema": "tmem.evidence.policy.v1",
+  "mode": "production",
+  "registry": {
+    "path": "reviewer_registry.json",
+    "sha256": "6b178f844c893b32a0d08b596e97d09ac04ce66a448286f20df497f5d97d3b9c"
+  },
+  "bindings": {},
+  "triggers": [],
+  "ingress_key_sha256": "NOT_CONFIGURED"
+}

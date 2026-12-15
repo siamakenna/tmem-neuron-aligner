@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "upstream_repository": "https://github.com/petercla0119/tmem-neuron-aligner",
+  "upstream_commit": "2fb962890ab53f017e1dbecf599c83e3d63bc02e",
+  "receiving_base_commit": "36cc9830a7f662efcd3b35995c47e2bb4aba8e24",
+  "source_only": true,
+  "analysis_modules_byte_identical": 4,
+  "frozen_reference_pin_count": 57,
+  "excluded_categories": [
+    "real plate maps",
+    "runtime source manifests",
+    "Mac-specific private paths",
+    "private provenance values",
+    "images and measurements/results",
+    "model checkpoints"
+  ],
+  "workflow_boundary": "Standalone opt-in fork tools; historical 13-day/scale2/day6 profile is not an NIH workflow default.",
+  "local_validation": {
+    "dependency_light_unittest": "9 passed; no substitutes/shims",
+    "compileall": "passed",
+    "full_pytest": "NOT_RUN: pytest and scikit-image unavailable locally; install attempt failed; prepared scoped CI remains unexecuted",
+    "model_gpu_cohort_processing": "NOT_RUN",
+    "generated_saved_array_report": "PASS: actual verifier accepts low-intensity GENERATED camera-unit arrays, rejects tampering and clears stale completion; no segmentation/model"
+  },
+  "files": [
+    {
+      "upstream_path": "requirements-lock.txt",
+      "upstream_git_blob_sha1": "f31820fef95c9cc1bdda7a054f2bb249b72584fe",
+      "upstream_sha256": "4b0a7e86134d866df58ece9304449cee06360771ff6cb445c4bfb9e7b11776fa",
+      "local_path": "tools/longitudinal_counts/FROZEN_REFERENCE_requirements-lock.txt",
+      "local_sha256": "4b0a7e86134d866df58ece9304449cee06360771ff6cb445c4bfb9e7b11776fa",
+      "status": "FROZEN_REFERENCE_BYTE_IDENTICAL",
+      "adaptations": []
+    },
+    {
+      "upstream_path": "scripts/build_longitudinal_plate_summary.py",
+      "upstream_git_blob_sha1": "5aee55caa180305c304f5ebfd1db88fe0d2dce5b",
+      "upstream_sha256": "dc890ae7ec8603834d882c9b94e659743a979be07e213f91a35bb32b1cadce81",
+      "local_path": "tools/longitudinal_counts/build_longitudinal_plate_summary.py",
+      "local_sha256": "b421afbec4837301eb88d86426645a60e646bba56a4925edb4ae30785b103661",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Moved from scripts/ to opt-in tools/longitudinal_counts/.",
+        "Required explicit historical-profile opt-in and baseline.",
+        "Removed historical sensitivity results and links; biological condition meanings require external verification.",
+        "Corrected trimming/verifier description."
+      ]
+    },
+    {
+      "upstream_path": "scripts/build_well_comparisons.py",
+      "upstream_git_blob_sha1": "f1a16e1fdc7572e800fe6d9f675aa6f1224f611d",
+      "upstream_sha256": "cca6514ba8268d01829bd6be96943759bec040521098087006b38033391b67dc",
+      "local_path": "tools/longitudinal_counts/build_well_comparisons.py",
+      "local_sha256": "4927075fb034bf2b967b1a264667c1d751fabd780e38bc93f626e03032086a69",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Moved from scripts/ to opt-in tools/longitudinal_counts/.",
+        "Required explicit historical-profile opt-in.",
+        "Derived baseline labels from selected baseline; removed individual-well result comment.",
+        "Moved generated report backup into supplied output tree."
+      ]
+    },
+    {
+      "upstream_path": "scripts/measure_nuclear_mng.py",
+      "upstream_git_blob_sha1": "5444d1343d02d56652e0bd42d337b53f1ed79c99",
+      "upstream_sha256": "f172ebe65d17f455864320b96cf0197e0ec0861ac8fd7a3eb1b43aae3496689f",
+      "local_path": "tools/longitudinal_counts/measure_nuclear_mng.py",
+      "local_sha256": "a6324f46c381620bf937d7a3c97f8c931e8a36687d02595bb18a9e545bd3faa1",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Moved from scripts/ to opt-in tools/longitudinal_counts/.",
+        "Required explicit historical-profile opt-in."
+      ]
+    },
+    {
+      "upstream_path": "scripts/measure_well_spatial.py",
+      "upstream_git_blob_sha1": "ca216351b151c10cbfac79e07230c67af43ca568",
+      "upstream_sha256": "e7992e49fd1a8fc74841da7be45cbae42ab69413cede09829b3098c649997a51",
+      "local_path": "tools/longitudinal_counts/measure_well_spatial.py",
+      "local_sha256": "58fbb39328201b87e9142aefbaa3bd4dede497d676da9fb1a1fc15111bf16256",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Moved from scripts/ to opt-in tools/longitudinal_counts/.",
+        "Required explicit historical-profile opt-in; relocated module code-hash source path."
+      ]
+    },
+    {
+      "upstream_path": "scripts/rebase_counts_baseline.py",
+      "upstream_git_blob_sha1": "bdcc3f7b0f85865cd8c49b31e4091ffcb556d9a1",
+      "upstream_sha256": "75850a76c87fcf5c297306565d2ac08e945f49455fa1caa252916b47edd857c9",
+      "local_path": "tools/longitudinal_counts/rebase_counts_baseline.py",
+      "local_sha256": "f08bc357af669ea3f33fe9f75d12237a710a9d6a7d4c65c2d80b94ab5b8dc009",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Moved from scripts/ to opt-in tools/longitudinal_counts/.",
+        "Required explicit historical profile/baseline; updated sibling report invocation."
+      ]
+    },
+    {
+      "upstream_path": "scripts/report_longitudinal_counts.py",
+      "upstream_git_blob_sha1": "c029e4c363c84006f7a425ad8433ff08f4d6e5d4",
+      "upstream_sha256": "86786ee5f1e7b082f5a547714b5b4c61b5f4cef3e72bf143ae92a043896defbb",
+      "local_path": "tools/longitudinal_counts/report_longitudinal_counts.py",
+      "local_sha256": "ab93b1f2339dd9e769f8d5c3e5a080f4b5d73ab6dd35812973da70ccb5b67647",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Moved from scripts/ to opt-in tools/longitudinal_counts/.",
+        "Removed historical experiment-specific sensitivity results and unshipped result links.",
+        "Replaced arbitrary brightness threshold with saved green-mean numeric verification.",
+        "Marked completion false before artifact verification; corrected generic trimming description."
+      ]
+    },
+    {
+      "upstream_path": "scripts/run_longitudinal_counts.py",
+      "upstream_git_blob_sha1": "f8146057b2761fa13593e4bbfdbba3567a9b829c",
+      "upstream_sha256": "8dc7f071e4b2f43ceba7c8551e2c7a029846fe31e3b2ef7716bbb8c09d8da24f",
+      "local_path": "tools/longitudinal_counts/run_longitudinal_counts.py",
+      "local_sha256": "273668ee555f593414be92a2bbaa5d076ca3e28f55d7ad2fd4684a63c44a172f",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Moved from scripts/ to opt-in tools/longitudinal_counts/.",
+        "Removed Mac temporary path and user-home checkpoint assumptions.",
+        "Lazy ND2/Cellpose imports; explicit wells, days, scale, baseline and local hashed model config.",
+        "Bound baseline/model config into cache schema; record saved green mean for numeric artifact verification."
+      ]
+    },
+    {
+      "upstream_path": "scripts/run_plate_counts.py",
+      "upstream_git_blob_sha1": "caec3da7f6cdae2eecffdc86c62b71a9e19c304c",
+      "upstream_sha256": "57684bf0384275e658761a259801d29c95a55fc519511487fff3dbb34a293bab",
+      "local_path": "tools/longitudinal_counts/run_plate_counts.py",
+      "local_sha256": "048eebef6d213d049926dd890f756dcba601255695f8dbdba86d859e9c44161e",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Moved from scripts/ to opt-in tools/longitudinal_counts/.",
+        "Required explicit historical profile, runtime input manifest and hashed model config; removed pilot checkpoint hash and handoff dependencies.",
+        "Updated sibling subprocess paths and passed explicit selection, scale, baseline and model config.",
+        "Preflight-only avoids torch/model load; refused manifest symlink escape."
+      ]
+    },
+    {
+      "upstream_path": "src/tmem_align/analysis/array_archive.py",
+      "upstream_git_blob_sha1": "80b585afe66aa96511585312b3f5023f3c6f6cd3",
+      "upstream_sha256": "0d160d651039314d30e684df3a3c576d9fbc723d892b2855b8793c89b2a6a254",
+      "local_path": "src/tmem_align/analysis/array_archive.py",
+      "local_sha256": "0d160d651039314d30e684df3a3c576d9fbc723d892b2855b8793c89b2a6a254",
+      "status": "BYTE_IDENTICAL",
+      "adaptations": []
+    },
+    {
+      "upstream_path": "src/tmem_align/analysis/longitudinal_counts.py",
+      "upstream_git_blob_sha1": "8bc8f84bbf0671ce98e0720a0c9d83b29104428c",
+      "upstream_sha256": "9dc017f01fe258a5b7c32898ab837392a16a81deaded588ea81344e81afec29e",
+      "local_path": "src/tmem_align/analysis/longitudinal_counts.py",
+      "local_sha256": "9dc017f01fe258a5b7c32898ab837392a16a81deaded588ea81344e81afec29e",
+      "status": "BYTE_IDENTICAL",
+      "adaptations": []
+    },
+    {
+      "upstream_path": "src/tmem_align/analysis/nuclear_signal.py",
+      "upstream_git_blob_sha1": "beb17f6a8703fced65b9ccad9f30c716dab31f09",
+      "upstream_sha256": "6782d9da0c8a27bf81181fd13aded9ae309aa0639196794fa92c1ebcb86f723c",
+      "local_path": "src/tmem_align/analysis/nuclear_signal.py",
+      "local_sha256": "6782d9da0c8a27bf81181fd13aded9ae309aa0639196794fa92c1ebcb86f723c",
+      "status": "BYTE_IDENTICAL",
+      "adaptations": []
+    },
+    {
+      "upstream_path": "src/tmem_align/analysis/spatial_comparisons.py",
+      "upstream_git_blob_sha1": "7dd2063d8a487fc860465736bf4a1bc2473d4013",
+      "upstream_sha256": "feabaebd88fd01fb9c4ee7fa8827d6b51cb73e243093704df1e560c4ca14d5eb",
+      "local_path": "src/tmem_align/analysis/spatial_comparisons.py",
+      "local_sha256": "feabaebd88fd01fb9c4ee7fa8827d6b51cb73e243093704df1e560c4ca14d5eb",
+      "status": "BYTE_IDENTICAL",
+      "adaptations": []
+    },
+    {
+      "upstream_path": "tests/test_array_archive.py",
+      "upstream_git_blob_sha1": "ab549ac87def8355e4758316ea12008a96452814",
+      "upstream_sha256": "bee6caa0ea3e307e329af32f5009210b32c7b924ea63e6b1de89856030e3f2e3",
+      "local_path": "tests/longitudinal_counts/test_array_archive.py",
+      "local_sha256": "bee6caa0ea3e307e329af32f5009210b32c7b924ea63e6b1de89856030e3f2e3",
+      "status": "BYTE_IDENTICAL",
+      "adaptations": []
+    },
+    {
+      "upstream_path": "tests/test_longitudinal_counts.py",
+      "upstream_git_blob_sha1": "bfc45b702a24f3373f4665e282666fbb4f7dbb9f",
+      "upstream_sha256": "a320db543f1766a3e7a4b5d7ee65b35ea7b42cc6367b47bc25bb47b909207c8b",
+      "local_path": "tests/longitudinal_counts/test_longitudinal_counts.py",
+      "local_sha256": "ff14ebaf6562b4626e9de44d3b555edfddea0f6ed3878331411b965096277985",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Relocated to tests/longitudinal_counts/ and updated sibling script lookup.",
+        "Used a test-only fake ND2 module/reader at the inventory I/O boundary; no ND2/Cellpose package/model needed in CI."
+      ]
+    },
+    {
+      "upstream_path": "tests/test_nuclear_signal.py",
+      "upstream_git_blob_sha1": "8bf47288d945c25a96fc6b82983e5cb255b45c5c",
+      "upstream_sha256": "814c13fa75b1c5400eb4f277af1d192c9f0e031b991fe7e7a312db79933b5f84",
+      "local_path": "tests/longitudinal_counts/test_nuclear_signal.py",
+      "local_sha256": "814c13fa75b1c5400eb4f277af1d192c9f0e031b991fe7e7a312db79933b5f84",
+      "status": "BYTE_IDENTICAL",
+      "adaptations": []
+    },
+    {
+      "upstream_path": "tests/test_plate_counts.py",
+      "upstream_git_blob_sha1": "2d0eda85a9658b69f54e807107396c588fb66193",
+      "upstream_sha256": "f7928be3786f1f939421e3295594e721da9efdc42b6df043e78d4a3fcbc5f8bb",
+      "local_path": "tests/longitudinal_counts/test_plate_counts.py",
+      "local_sha256": "12555c83ea6bf8e64466784f6f71dc720a90df0a681b7a41777a309f459f98a0",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Relocated to tests/longitudinal_counts/ and updated sibling script lookup.",
+        "Added GENERATED symlink-escape refusal regression."
+      ]
+    },
+    {
+      "upstream_path": "tests/test_plate_summary.py",
+      "upstream_git_blob_sha1": "b32384da2076f6451b68e13983039f5a0ea2fbf4",
+      "upstream_sha256": "2bb776a74f137f1e862278814ed611910249eae7cea9d786d0709b4524458525",
+      "local_path": "tests/longitudinal_counts/test_plate_summary.py",
+      "local_sha256": "5ccae7a025a164ee49e98d3ac891c9baadbb10e493ab2ef6d000726ba7d18e75",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Relocated to tests/longitudinal_counts/ and updated sibling script lookup."
+      ]
+    },
+    {
+      "upstream_path": "tests/test_spatial_comparisons.py",
+      "upstream_git_blob_sha1": "69312827a391dbefa148e749d45ce65f0c5aa728",
+      "upstream_sha256": "81fb9ccc8b74c2923484ddbfc500ef7293dd67eef79ed948f6c094374df3a14e",
+      "local_path": "tests/longitudinal_counts/test_spatial_comparisons.py",
+      "local_sha256": "15d487bca5deeaad04b601080603901feb83c90a9e8993f9b509a04951a01adf",
+      "status": "ADAPTED",
+      "adaptations": [
+        "Relocated to tests/longitudinal_counts/ and updated sibling script lookup."
+      ]
+    },
+    {
+      "local_path": "tools/longitudinal_counts/runtime_config.py",
+      "local_sha256": "abeb7b042b660a3bfcd82f2733e3a3b9eb5f787895f33687ad8b19c43f5cb38e",
+      "status": "GENERATED_SOURCE_OR_DOCUMENTATION",
+      "upstream_git_blob_sha1": null
+    },
+    {
+      "local_path": "tests/longitudinal_counts/test_generated_fixture.py",
+      "local_sha256": "ddc9bda83475a7522387b40f2c8fad299d867767c3c2f3ba7c91272e0f6cd22a",
+      "status": "GENERATED_SOURCE_OR_DOCUMENTATION",
+      "upstream_git_blob_sha1": null
+    },
+    {
+      "local_path": ".github/workflows/longitudinal_counts_contracts.yml",
+      "local_sha256": "42d83c9d82b148ee7e87bdac4167ae65758b41b545600e575fc53a04aaa83b81",
+      "status": "GENERATED_SOURCE_OR_DOCUMENTATION",
+      "upstream_git_blob_sha1": null,
+      "integration_notes": [
+        "Root pinned checkout, setup-python and upload-artifact to independently verified full commit SHAs."
+      ]
+    },
+    {
+      "local_path": "docs/source_integration/FORK_INTEGRATION.md",
+      "local_sha256": "ab5e9d22aadb9adad4f2e9b6b28cc16fb44b9998a3d33f73444cda42abfab073",
+      "status": "GENERATED_SOURCE_OR_DOCUMENTATION",
+      "upstream_git_blob_sha1": null
+    }
+  ],
+  "manifest_note": "This manifest does not include its own recursive hash. Generated local output hashes describe the integration files at the time of creation."
+}
