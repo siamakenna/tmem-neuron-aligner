@@ -1,0 +1,6 @@
+{
+  "schema_version": "tmem.biowulf_synthetic.v1",
+  "evidence_type": "SOFTWARE_FIXTURE_ONLY",
+  "split": "heldout",
+  "experimental_affine": true
+}

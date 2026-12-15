@@ -1,0 +1,15 @@
+{
+  "schema_version": "tmem.researcher_workflow.v1",
+  "bundle": {
+    "path": "approved-packet/bundle.json",
+    "sha256": "REPLACE_WITH_INDEPENDENT_BUNDLE_SHA256"
+  },
+  "evidence": {
+    "path": "approved-packet/admission-evidence.json",
+    "sha256": "REPLACE_WITH_INDEPENDENT_EVIDENCE_SHA256"
+  },
+  "authorization": {
+    "path": "approved-packet/written-clearance.json",
+    "sha256": "REPLACE_WITH_INDEPENDENT_CLEARANCE_SHA256"
+  }
+}
